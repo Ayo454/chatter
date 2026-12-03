@@ -319,7 +319,8 @@ function avatarContent(initials, imageUrl) {
 }
 
 function apiAssetUrl(path) {
-  return new URL(path, `${apiBaseUrl}/`).href;
+  const assetUrl = new URL(path, `${apiBaseUrl}/`);
+  return new URL(`${assetUrl.pathname}${assetUrl.search}${assetUrl.hash}`, `${apiBaseUrl}/`).href;
 }
 
 function countryFlag(countryCode) {
