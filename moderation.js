@@ -92,7 +92,7 @@ function renderReports(reports) {
         <span class="report-status ${escapeHtml(report.status)}">${escapeHtml(report.status)}</span>
       </div>
       <blockquote class="reported-message">${escapeHtml(report.messageText || report.attachmentName || "Attachment")}</blockquote>
-      ${report.attachmentMediaUrl ? `<a class="reported-image-link" href="${escapeHtml(report.attachmentMediaUrl)}" target="_blank" rel="noopener noreferrer"><img class="reported-image" src="${escapeHtml(report.attachmentMediaUrl)}" alt="Image attached to the reported message" loading="lazy" /></a>` : ""}
+      ${report.attachmentMediaUrl ? `<a class="reported-image-link" href="${escapeHtml(report.attachmentMediaUrl)}" target="_blank" rel="noopener noreferrer"><img class="reported-image" src="${escapeHtml(report.attachmentMediaUrl)}" crossorigin="use-credentials" alt="Image attached to the reported message" loading="lazy" /></a>` : ""}
       <p class="report-reason"><strong>Reason:</strong> ${escapeHtml(report.reason)}</p>
       ${report.status === "open" ? `
         <div class="report-actions">

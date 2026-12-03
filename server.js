@@ -14,6 +14,10 @@ const envFile = join(root, ".env");
 if (existsSync(envFile)) {
   Object.assign(process.env, parseEnv(readFileSync(envFile, "utf8")));
 }
+const publicHost = (process.env.CHATTER_PUBLIC_URL || "").replace(/\/+$/, "");
+function publicApiUrl(path) {
+  return `${publicHost}${path}`;
+}
 const supabaseProjectId = process.env.SUPABASE_PROJECT_ID;
 const supabaseUrl = process.env.SUPABASE_URL || (supabaseProjectId ? `https://${supabaseProjectId}.supabase.co` : "");
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -271,7 +275,7 @@ function publicUser(user) {
     email: user.email,
     phone: user.phone,
     chatterNumber: user.chatter_phone || user.phone,
-    avatarUrl: user.avatar_path ? `/api/avatars/${user.id}` : "",
+    avatarUrl: user.avatar_path ? publicApiUrl(`/api/avatars/${user.id}`) : "",
     shareToken: user.share_token
   };
 }
@@ -474,7 +478,7 @@ async function readMediaObject(path) {
 }
 
 function avatarUrl(userId, avatarPath) {
-  return avatarPath ? `/api/avatars/${userId}` : "";
+  return avatarPath ? publicApiUrl(`/api/avatars/${userId}`) : "";
 }
 
 async function servePrivateImage(response, path, mimeType) {
@@ -977,7 +981,7 @@ async function chatSummary(chatId, viewerId) {
         name: item.attachment_name,
         size: item.attachment_size,
         ...(item.attachment_mime ? { type: item.attachment_mime } : {}),
-        ...(item.attachment_path ? { url: `/api/chats/${chatId}/media/${item.id}` } : {})
+        ...(item.attachment_path ? { url: publicApiUrl(`/api/chats/${chatId}/media/${item.id}`) } : {})
       }
     } : {})
   }));
@@ -1775,7 +1779,7 @@ async function handleApi(request, response, url) {
       createdAt: report.created_at,
       messageText: report.message_text,
       attachmentName: report.attachment_name,
-      attachmentMediaUrl: report.attachment_path ? `/api/moderation/reports/${report.id}/image` : "",
+      attachmentMediaUrl: report.attachment_path ? publicApiUrl(`/api/moderation/reports/${report.id}/image`) : "",
       senderName: report.sender_name,
       senderPhone: report.sender_phone,
       reporterName: report.reporter_name,
@@ -2218,7 +2222,7 @@ async function handleApi(request, response, url) {
         createdAt: status.created_at,
         expiresAt: status.expires_at,
         avatarUrl: avatarUrl(status.user_id, status.avatar_path),
-        ...(status.attachment_path ? { photoUrl: `/api/statuses/${status.id}/media` } : {})
+        ...(status.attachment_path ? { photoUrl: publicApiUrl(`/api/statuses/${status.id}/media`) } : {})
       }))
     });
   }
