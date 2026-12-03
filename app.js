@@ -1,3 +1,5 @@
+const apiBaseUrl = "https://chatter-s19z.onrender.com";
+
 const seedChats = [
   {
     id: "lena",
@@ -280,7 +282,6 @@ appCallHistory.addEventListener("click", (event) => {
 });
 
 async function apiRequest(path, options = {}) {
-  const apiBaseUrl = "https://chatter-s19z.onrender.com";
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     credentials: "include",
@@ -313,8 +314,12 @@ document.addEventListener("click", (event) => {
 
 function avatarContent(initials, imageUrl) {
   return imageUrl
-    ? `<img src="${escapeHtml(imageUrl)}" crossorigin="use-credentials" alt="" loading="lazy" />`
+    ? `<img src="${escapeHtml(apiAssetUrl(imageUrl))}" crossorigin="use-credentials" alt="" loading="lazy" />`
     : escapeHtml(initials);
+}
+
+function apiAssetUrl(path) {
+  return new URL(path, `${apiBaseUrl}/`).href;
 }
 
 function countryFlag(countryCode) {
@@ -542,8 +547,8 @@ function renderMessages() {
         <span class="call-log-details"><strong>${callLabel}</strong><span>${callStatus}</span></span>
       </span>
     ` : message.attachment?.url && ["image/jpeg", "image/png", "image/webp"].includes(message.attachment.type) ? `
-      <a class="bubble-image-link" href="${escapeHtml(message.attachment.url)}" target="_blank" rel="noopener noreferrer">
-        <img class="message-image" src="${escapeHtml(message.attachment.url)}" crossorigin="use-credentials" alt="${escapeHtml(message.attachment.name)}" loading="lazy" />
+      <a class="bubble-image-link" href="${escapeHtml(apiAssetUrl(message.attachment.url))}" target="_blank" rel="noopener noreferrer">
+        <img class="message-image" src="${escapeHtml(apiAssetUrl(message.attachment.url))}" crossorigin="use-credentials" alt="${escapeHtml(message.attachment.name)}" loading="lazy" />
       </a>
     ` : message.attachment ? `
       <span class="bubble-attachment"><span class="file-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6l4 4v11H5zM11 2.5v4h4M7.5 11h5M7.5 14h5" /></svg></span>

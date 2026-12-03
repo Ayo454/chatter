@@ -628,12 +628,16 @@
         updateVisualViewportHeight();
         window.visualViewport?.addEventListener("resize", updateVisualViewportHeight);
 
+        const apiBaseUrl = "https://chatter-s19z.onrender.com";
         const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (character) => ({
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
         })[character]);
 
+        function apiAssetUrl(path) {
+          return new URL(path, `${apiBaseUrl}/`).href;
+        }
+
         async function api(path, options = {}) {
-          const apiBaseUrl = "https://chatter-s19z.onrender.com";
           const response = await fetch(`${apiBaseUrl}${path}`, {
             ...options,
             credentials: "include",
@@ -679,7 +683,7 @@
 
         function avatar(user, small = false) {
           const size = small ? " small" : "";
-          const photo = user.avatarUrl ? `<img src="${escapeHtml(user.avatarUrl)}" crossorigin="use-credentials" alt="" />` : escapeHtml(user.initials || initials(user.name));
+          const photo = user.avatarUrl ? `<img src="${escapeHtml(apiAssetUrl(user.avatarUrl))}" crossorigin="use-credentials" alt="" />` : escapeHtml(user.initials || initials(user.name));
           return `<span class="avatar${size}" aria-hidden="true">${photo}</span>`;
         }
 
@@ -1196,7 +1200,7 @@
         }
 
         function messageMarkup(message) {
-          const image = message.attachment?.url ? `<img class="message-image" src="${escapeHtml(message.attachment.url)}" crossorigin="use-credentials" alt="${escapeHtml(message.attachment.name || "Shared image")}" />` : "";
+          const image = message.attachment?.url ? `<img class="message-image" src="${escapeHtml(apiAssetUrl(message.attachment.url))}" crossorigin="use-credentials" alt="${escapeHtml(message.attachment.name || "Shared image")}" />` : "";
           const call = message.call ? `${message.call.type === "audio" ? "Voice" : "Video"} call${message.call.status ? ` · ${escapeHtml(message.call.status)}` : ""}` : "";
           return `<article class="message${message.from === "you" ? " outgoing" : ""}">
             ${message.sender ? `<span class="message-sender">${escapeHtml(message.sender)}</span>` : ""}
@@ -1288,7 +1292,7 @@
 
         function statusCard(status) {
           const photo = status.avatarUrl
-            ? `<img src="${escapeHtml(status.avatarUrl)}" crossorigin="use-credentials" alt="" />`
+            ? `<img src="${escapeHtml(apiAssetUrl(status.avatarUrl))}" crossorigin="use-credentials" alt="" />`
             : escapeHtml(initials(status.name));
           const preview = status.text || (status.photoUrl ? "Photo update" : "Status update");
           return `<button class="status-card" type="button" data-status-id="${escapeHtml(status.id)}">
@@ -1343,7 +1347,7 @@
             state.statusIndex = -1;
             return;
           }
-          const photo = status.photoUrl ? `<img src="${escapeHtml(status.photoUrl)}" crossorigin="use-credentials" alt="Photo shared in ${escapeHtml(status.name)}'s status" />` : "";
+          const photo = status.photoUrl ? `<img src="${escapeHtml(apiAssetUrl(status.photoUrl))}" crossorigin="use-credentials" alt="Photo shared in ${escapeHtml(status.name)}'s status" />` : "";
           const text = status.text ? `<p class="status-viewer-text">${escapeHtml(status.text)}</p>` : "";
           const owned = status.userId === state.user.id;
           $("#statusViewer").innerHTML = `
