@@ -13,6 +13,8 @@ services:
         value: 0.0.0.0
       - key: NODE_ENV
         value: production
+      - key: CHATTER_PUBLIC_URL
+        value: https://chatter-s19z.onrender.com
       - key: SUPABASE_PROJECT_ID
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY

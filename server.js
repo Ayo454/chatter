@@ -95,7 +95,7 @@ const database = {
     return result;
   }
 };
-const secureCookieAttribute = process.env.NODE_ENV === "production" ? "; Secure" : "";
+const secureCookieAttribute = process.env.NODE_ENV === "production" ? "; Secure; SameSite=None" : "; SameSite=Strict";
 const sessions = new Map();
 const eventStreams = new Map();
 const calls = new Map();
@@ -166,7 +166,7 @@ function applySecurityHeaders(response, request) {
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   response.setHeader("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()");
   response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-  response.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  response.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   response.setHeader("X-XSS-Protection", "0");
   if (process.env.NODE_ENV === "production" || request.headers["x-forwarded-proto"] === "https" || request.socket?.encrypted) {
     response.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
@@ -484,7 +484,7 @@ async function servePrivateImage(response, path, mimeType) {
     "Content-Length": bytes.length,
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
-    "Cross-Origin-Resource-Policy": "same-origin"
+    "Cross-Origin-Resource-Policy": "cross-origin"
   });
   response.end(bytes);
 }
@@ -891,12 +891,12 @@ async function findSession(request, response) {
       sessions.delete(token);
       await database.prepare("DELETE FROM sessions WHERE token_hash = ?").run(tokenHash);
     }
-    if (response) response.setHeader("Set-Cookie", `chatter_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookieAttribute}`);
+    if (response) response.setHeader("Set-Cookie", `chatter_session=; HttpOnly; Path=/; Max-Age=0${secureCookieAttribute}`);
     return null;
   }
   session.expiresAt = Date.now() + sessionLifetime;
   await database.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").run(session.expiresAt, tokenHash);
-  if (response) response.setHeader("Set-Cookie", `chatter_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${sessionLifetime / 1000}${secureCookieAttribute}`);
+  if (response) response.setHeader("Set-Cookie", `chatter_session=${encodeURIComponent(token)}; HttpOnly; Path=/; Max-Age=${sessionLifetime / 1000}${secureCookieAttribute}`);
   return { token, userId: session.userId, role: session.role || "user" };
 }
 
@@ -917,7 +917,7 @@ async function setSession(response, userId, role = "user") {
   const expiresAt = Date.now() + sessionLifetime;
   sessions.set(token, { userId, role, expiresAt });
   await database.prepare("INSERT INTO sessions (token_hash, user_id, role, expires_at) VALUES (?, ?, ?, ?)").run(hashSessionToken(token), userId, role, expiresAt);
-  response.setHeader("Set-Cookie", `chatter_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${sessionLifetime / 1000}${secureCookieAttribute}`);
+  response.setHeader("Set-Cookie", `chatter_session=${encodeURIComponent(token)}; HttpOnly; Path=/; Max-Age=${sessionLifetime / 1000}${secureCookieAttribute}`);
 }
 
 async function clearSession(request, response) {
@@ -934,7 +934,7 @@ async function clearSession(request, response) {
       publishPresenceUpdates(userId).catch((error) => console.error("Could not update online status:", error));
     }
   }
-  response.setHeader("Set-Cookie", `chatter_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookieAttribute}`);
+  response.setHeader("Set-Cookie", `chatter_session=; HttpOnly; Path=/; Max-Age=0${secureCookieAttribute}`);
 }
 
 function isUserOnline(userId) {

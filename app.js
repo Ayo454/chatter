@@ -280,9 +280,10 @@ appCallHistory.addEventListener("click", (event) => {
 });
 
 async function apiRequest(path, options = {}) {
-  const response = await fetch(path, {
+  const apiBaseUrl = "https://chatter-s19z.onrender.com";
+  const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
-    credentials: "same-origin",
+    credentials: "include",
     headers: {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers
