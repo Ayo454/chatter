@@ -1709,7 +1709,7 @@
 
         function subscribeToEvents() {
           events?.close();
-          events = new EventSource("/api/events");
+          events = new EventSource("https://chatter-s19z.onrender.com/api/events", { withCredentials: true });
           events.addEventListener("message", (event) => {
             try {
               const update = JSON.parse(event.data);

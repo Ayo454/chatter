@@ -2267,7 +2267,7 @@ async function openSharedChatFromUrl() {
 
 function subscribeToChatUpdates() {
   chatEvents?.close();
-  chatEvents = new EventSource("/api/events");
+  chatEvents = new EventSource("https://chatter-s19z.onrender.com/api/events", { withCredentials: true });
   chatEvents.addEventListener("message", (event) => {
     try {
       const update = JSON.parse(event.data);
