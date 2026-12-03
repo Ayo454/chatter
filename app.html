@@ -1,0 +1,2491 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#245c43" />
+    <meta name="description" content="A fresh, focused way to stay close with Chatter." />
+    <meta name="application-name" content="Chatter" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Chatter — your space</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+    <link rel="apple-touch-icon" href="/chatter-icon.svg" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17251e;
+        --muted: #78827a;
+        --paper: #f5f4ed;
+        --white: #fffefa;
+        --line: #e8e8df;
+        --green: #245c43;
+        --green-deep: #193d2d;
+        --lime: #d7ed92;
+        --soft-green: #e8f0df;
+        --shadow: 0 24px 80px #2633231c;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body { width: 100%; height: 100%; min-width: 320px; margin: 0; overflow: hidden; background: var(--paper); color: var(--ink); }
+      button, input, textarea { font: inherit; }
+      button { color: inherit; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #9dbb72; outline-offset: 2px; }
+
+      .welcome-screen { display: grid; min-height: 100%; place-items: center; overflow: auto; padding: 28px; background: radial-gradient(ellipse at 12% 9%, #dfe9c8 0, transparent 34%), radial-gradient(ellipse at 91% 92%, #d9e8d8 0, transparent 38%), var(--paper); }
+      .welcome-layout { display: grid; width: min(100%, 1020px); min-height: min(690px, calc(100dvh - 56px)); grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr); overflow: hidden; border: 1px solid #ffffffc9; border-radius: 32px; background: #fffefa; box-shadow: var(--shadow); }
+      .welcome-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(30px, 6vw, 72px); }
+      .welcome-copy h1 { max-width: 580px; margin: 34px 0 15px; font-size: clamp(39px, 6vw, 64px); letter-spacing: -3.4px; line-height: 1.02; }
+      .welcome-copy h1 span { color: var(--green); }
+      .welcome-lede { max-width: 460px; margin: 0; color: #647269; font-size: 16px; line-height: 1.7; }
+      .welcome-features { display: grid; gap: 12px; margin: 29px 0 32px; padding: 0; list-style: none; }
+      .welcome-features li { display: flex; align-items: center; gap: 12px; color: #34443b; font-size: 13px; font-weight: 650; }
+      .welcome-feature-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 12px; background: #edf3e6; color: var(--green); }
+      .welcome-feature-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+      .welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+      .welcome-actions .primary-button { min-width: 190px; min-height: 52px; border-radius: 16px; font-size: 14px; }
+      .welcome-login { min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: transparent; color: var(--green); font-size: 13px; font-weight: 750; cursor: pointer; }
+      .welcome-login:hover { background: #f5f7f1; }
+      .welcome-note { margin: 17px 0 0; color: #879188; font-size: 11px; }
+      .welcome-art { position: relative; display: grid; min-height: 420px; place-items: center; overflow: hidden; padding: 32px; background: linear-gradient(145deg, #eaf1df, #dceade 55%, #cbded0); }
+      .welcome-art::before, .welcome-art::after { position: absolute; width: 290px; height: 290px; border: 1px solid #ffffff70; border-radius: 50%; content: ""; }
+      .welcome-art::after { width: 390px; height: 390px; }
+      .welcome-chat-card { position: relative; z-index: 1; width: min(100%, 340px); padding: 21px; border: 1px solid #ffffffb8; border-radius: 23px; background: #fffefaed; box-shadow: 0 22px 65px #2633231c; transform: rotate(-2deg); }
+      .welcome-chat-header { display: flex; align-items: center; gap: 11px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+      .welcome-avatar { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 15px; background: #dcebcf; color: var(--green); font-weight: 850; }
+      .welcome-chat-header strong, .welcome-chat-header small { display: block; }
+      .welcome-chat-header strong { font-size: 12px; }
+      .welcome-chat-header small { margin-top: 3px; color: #728078; font-size: 10px; }
+      .welcome-message { width: fit-content; max-width: 90%; margin-top: 14px; padding: 11px 13px; border-radius: 5px 15px 15px 15px; background: #f0f2e9; color: #39463e; font-size: 11px; line-height: 1.5; }
+      .welcome-message.outgoing { margin-left: auto; border-radius: 15px 5px 15px 15px; background: #e6f0dc; }
+      .welcome-status-chip { position: absolute; right: 12%; bottom: 13%; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 10px 14px 10px 10px; border: 1px solid #ffffffd1; border-radius: 16px; background: white; box-shadow: 0 14px 35px #26332320; transform: rotate(4deg); }
+      .welcome-status-ring { display: grid; width: 35px; height: 35px; place-items: center; border: 2px solid #54a97b; border-radius: 50%; color: var(--green); font-size: 12px; font-weight: 800; }
+      .welcome-status-chip strong, .welcome-status-chip small { display: block; }
+      .welcome-status-chip strong { font-size: 10px; }
+      .welcome-status-chip small { margin-top: 3px; color: #728078; font-size: 9px; }
+
+      .auth-screen {
+        display: grid;
+        min-height: 100%;
+        place-items: center;
+        overflow: auto;
+        padding: 28px 18px;
+        background:
+          radial-gradient(ellipse at 18% 12%, #dfe9c8 0, transparent 34%),
+          radial-gradient(ellipse at 88% 90%, #d9e8d8 0, transparent 35%),
+          var(--paper);
+      }
+      .auth-card { width: min(100%, 430px); padding: 34px; border: 1px solid #ffffffb8; border-radius: 28px; background: #fffefaed; box-shadow: var(--shadow); }
+      .brand-mark { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 850; letter-spacing: -.7px; }
+      .brand-icon { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 14px 14px 14px 5px; background: var(--green); color: var(--lime); font-size: 18px; font-weight: 900; }
+      .auth-card h1 { margin: 34px 0 8px; font-size: clamp(29px, 7vw, 36px); letter-spacing: -1.6px; line-height: 1.08; }
+      .auth-intro { margin: 0 0 25px; color: var(--muted); line-height: 1.55; }
+      .field { display: grid; gap: 7px; margin: 14px 0; }
+      .field label { color: #46534a; font-size: 12px; font-weight: 750; }
+      .field input, .field textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); }
+      .field input::placeholder, .field textarea::placeholder { color: #a0a9a0; }
+      .primary-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 14px; padding: 0 18px; background: var(--green); color: white; font-weight: 760; cursor: pointer; transition: background .18s, transform .18s; }
+      .primary-button:hover { transform: translateY(-1px); background: var(--green-deep); }
+      .auth-card .primary-button { width: 100%; margin-top: 8px; }
+      .text-button { border: 0; padding: 7px; background: transparent; color: var(--green); font-weight: 750; cursor: pointer; }
+      .auth-switch { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: 13px; }
+      .form-error { min-height: 20px; margin: 6px 0 0; color: #a43c35; font-size: 13px; line-height: 1.4; }
+      .auth-note { display: flex; gap: 8px; margin-top: 23px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+      .workspace { display: grid; width: min(100%, 1440px); height: var(--visual-viewport-height, 100%); min-height: 0; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); margin: 0 auto; background: var(--white); }
+      .sidebar { display: flex; min-width: 0; min-height: 0; flex-direction: column; border-right: 1px solid var(--line); background: #fbfaf6; }
+      .sidebar-top { padding: 25px 22px 15px; }
+      .brand-row { display: flex; align-items: center; justify-content: space-between; }
+      .user-pill { display: flex; max-width: 100%; align-items: center; gap: 9px; margin-top: 23px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 15px; background: #fffefa; }
+      .user-pill-copy { min-width: 0; flex: 1; }
+      .user-pill-copy strong, .user-pill-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .user-pill-copy strong { font-size: 12px; }
+      .user-pill-copy span { margin-top: 2px; color: var(--muted); font-size: 11px; }
+      .sidebar-navigation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
+      .sidebar-navigation button { border: 0; border-radius: 10px; padding: 8px 4px; background: transparent; color: #78827a; font-size: 10px; font-weight: 750; cursor: pointer; }
+      .sidebar-navigation button.active { background: var(--soft-green); color: var(--green); }
+      .avatar { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 16px; background: var(--soft-green); color: var(--green); font-size: 14px; font-weight: 800; }
+      .avatar.small { width: 36px; height: 36px; border-radius: 13px; font-size: 11px; }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .icon-button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 14px; background: #fffefa; cursor: pointer; }
+      .icon-button:hover { background: var(--soft-green); }
+      .icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+      .sidebar-heading { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
+      .sidebar-heading h1 { margin: 0; font-size: 25px; letter-spacing: -1px; }
+      .search-box { display: flex; min-height: 43px; align-items: center; gap: 9px; padding: 0 13px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+      .search-box svg { width: 17px; height: 17px; flex: 0 0 auto; fill: none; stroke: #829087; stroke-width: 1.8; }
+      .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
+      .filters { display: flex; gap: 7px; overflow-x: auto; margin: 13px 0 0; padding-bottom: 2px; scrollbar-width: none; }
+      .filters::-webkit-scrollbar { display: none; }
+      .filter-button { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 99px; padding: 7px 12px; background: transparent; color: #647168; font-size: 11px; font-weight: 700; cursor: pointer; }
+      .filter-button.active { border-color: var(--green); background: var(--green); color: white; }
+      .conversation-list { min-height: 0; flex: 1; overflow: auto; padding: 4px 11px 16px; }
+      .conversation-item { display: flex; width: 100%; align-items: center; gap: 12px; border: 0; border-radius: 17px; padding: 11px; background: transparent; text-align: left; cursor: pointer; }
+      .conversation-item:hover { background: #f1f1e9; }
+      .conversation-item.active { background: #eaf0e4; }
+      .conversation-info { min-width: 0; flex: 1; }
+      .conversation-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .conversation-top strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+      .conversation-top time { flex: 0 0 auto; color: #8d968d; font-size: 10px; }
+      .conversation-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+      .conversation-bottom span { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+      .online-dot { width: 7px; height: 7px; display: inline-block; margin-right: 5px; border-radius: 50%; background: #83b75a; }
+      .sidebar-footer { padding: 12px 20px 18px; border-top: 1px solid var(--line); color: #879087; font-size: 10px; }
+      .main-panel { position: relative; display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; background: var(--white); }
+      #panelContent { display: flex; height: 100%; min-height: 0; flex: 1; flex-direction: column; }
+      .conversation-shell { display: flex; height: 100%; min-height: 0; flex: 1; flex-direction: column; }
+      .mobile-header { display: none; }
+      .conversation-header { display: flex; min-height: 78px; align-items: center; gap: 12px; padding: 15px 25px; border-bottom: 1px solid var(--line); }
+      .conversation-title { min-width: 0; flex: 1; }
+      .conversation-title strong, .conversation-title span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .conversation-title strong { font-size: 14px; }
+      .conversation-title span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .header-actions { display: flex; gap: 8px; }
+      .call-header-button { color: var(--green); }
+      .call-overlay { position: fixed; z-index: 35; inset: 0; display: grid; place-items: center; padding: 18px; background: #17251ed9; }
+      .call-dialog { width: min(100%, 410px); border: 1px solid var(--line); border-radius: 22px; padding: 25px; background: var(--white); box-shadow: var(--shadow); }
+      .call-dialog h2 { margin: 0 0 8px; font-size: 21px; }
+      .call-dialog p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .call-choice-actions { display: grid; gap: 9px; margin-top: 19px; }
+      .call-choice-button { display: flex; min-height: 62px; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 13px; background: white; text-align: left; cursor: pointer; }
+      .call-choice-button:hover { border-color: #b7deca; background: #f4faf6; }
+      .call-choice-button:disabled { opacity: .6; cursor: wait; }
+      .call-choice-button strong, .call-choice-button small { display: block; }
+      .call-choice-button small { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .call-choice-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 50%; background: var(--green); color: white; font-size: 18px; }
+      .call-choice-icon.video { background: #5777c8; }
+      .call-error { min-height: 20px; color: #a43c35 !important; }
+      .call-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+      .call-action-button { min-height: 43px; border: 0; border-radius: 13px; padding: 0 20px; background: var(--green); color: white; font-weight: 750; cursor: pointer; }
+      .call-action-button:disabled { opacity: .6; cursor: wait; }
+      .call-action-button.decline, .call-control-button.end { background: #dc4141; }
+      .call-session-overlay { z-index: 40; background: #101914f2; }
+      .call-session-card { display: flex; width: min(820px, 100%); max-height: 100%; flex-direction: column; gap: 14px; color: white; }
+      .call-session-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .call-session-heading h2 { margin: 4px 0; font-size: 19px; }
+      .call-session-heading p { margin: 0; color: #bac8c0; font-size: 12px; }
+      .call-duration { color: #d3ded7; font-size: 12px; font-variant-numeric: tabular-nums; }
+      .call-preview-stage { position: relative; display: grid; min-height: min(58vh, 470px); place-items: center; overflow: hidden; border: 1px solid #ffffff22; border-radius: 18px; background: radial-gradient(ellipse at 50% 40%, #324e41, #14221b 68%); }
+      .call-preview-stage video { width: 100%; max-height: min(68vh, 560px); object-fit: contain; background: #0b110e; }
+      .call-preview-stage video[hidden] { display: none; }
+      .call-preview-stage #callPreviewVideo:not([hidden]) { position: absolute; z-index: 1; right: 12px; bottom: 12px; width: min(24vw, 170px); max-height: 25vh; border: 1px solid #ffffff80; border-radius: 12px; }
+      #remoteCallAudio { display: none; }
+      .audio-call-avatar { display: grid; width: 92px; height: 92px; place-items: center; border: 5px solid #ffffff20; border-radius: 50%; background: linear-gradient(145deg, #72bca1, #39866d); font-size: 27px; font-weight: 800; }
+      .audio-call-avatar[hidden] { display: none; }
+      .call-preview-caption { position: absolute; z-index: 2; right: 12px; bottom: 12px; left: 12px; color: #e2ebe5; text-align: center; font-size: 11px; text-shadow: 0 1px 5px #000; pointer-events: none; }
+      .call-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+      .call-control-button { min-height: 42px; border: 1px solid #ffffff35; border-radius: 22px; padding: 0 15px; background: #ffffff14; color: white; cursor: pointer; font-size: 12px; font-weight: 650; }
+      .call-control-button:disabled { opacity: .6; cursor: wait; }
+      .toast { z-index: 50; }
+      .message-scroll { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 10px; overflow: auto; overscroll-behavior: contain; padding: 24px clamp(16px, 5vw, 70px) calc(24px + 12px); scroll-padding-bottom: 18px; background-color: #f8f8f2; background-image: radial-gradient(#d9e2d222 .8px, transparent .8px); background-size: 16px 16px; }
+      .conversation-shell .message-scroll { flex: 1 1 auto; min-height: 0; }
+      .conversation-shell .empty-state { flex: 1; min-height: 0; }
+      .day-label { align-self: center; margin: 2px 0 8px; border: 1px solid #e8e9df; border-radius: 99px; padding: 6px 11px; background: #fffefaed; color: #758076; font-size: 10px; font-weight: 700; }
+      .message { max-width: min(78%, 520px); padding: 11px 13px 8px; border: 1px solid #e8e9e1; border-radius: 5px 17px 17px 17px; background: white; box-shadow: 0 4px 12px #20301c08; overflow-wrap: anywhere; }
+      .message.outgoing { align-self: flex-end; border-color: #dbe9c7; border-radius: 17px 5px 17px 17px; background: #eaf3dc; }
+      .message-sender { display: block; margin-bottom: 5px; color: var(--green); font-size: 10px; font-weight: 800; }
+      .message-text { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
+      .message-time { display: block; margin-top: 6px; color: #899389; font-size: 9px; text-align: right; }
+      .message-image { display: block; max-width: min(100%, 330px); max-height: 250px; margin-bottom: 7px; border-radius: 10px; object-fit: cover; }
+      .composer { position: sticky; right: 0; bottom: 0; z-index: 3; display: flex; flex-shrink: 0; align-items: flex-end; gap: 9px; padding: 14px 20px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(5px); }
+      .composer textarea { min-height: 46px; max-height: 130px; flex: 1; resize: none; overflow-y: auto; border: 1px solid var(--line); border-radius: 15px; padding: 13px 15px; background: #fafaf6; color: var(--ink); font-size: 13px; line-height: 1.4; }
+      .send-button { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 15px; background: var(--green); color: white; cursor: pointer; }
+      .send-button:hover { background: var(--green-deep); }
+      .send-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+      .empty-state { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 35px; text-align: center; }
+      .empty-art { display: grid; width: 112px; height: 112px; place-items: center; margin-bottom: 21px; border-radius: 36px 36px 36px 10px; background: var(--soft-green); color: var(--green); font-size: 44px; }
+      .empty-state h2 { margin: 0 0 8px; font-size: 24px; letter-spacing: -1px; }
+      .empty-state p { max-width: 300px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .content-page { min-height: 0; flex: 1; overflow: auto; padding: clamp(20px, 5vw, 52px); }
+      .content-page h1 { margin: 0 0 8px; font-size: 29px; letter-spacing: -1.2px; }
+      .page-description { margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .status-page { width: min(100%, 840px); align-self: center; }
+      .status-compose { display: grid; gap: 12px; margin: 18px 0 28px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: white; }
+      .status-compose textarea { width: 100%; min-height: 76px; resize: vertical; border: 1px solid var(--line); border-radius: 13px; padding: 12px; color: var(--ink); }
+      .status-compose-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .status-photo-button { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: #fffefa; color: var(--green); cursor: pointer; font-size: 12px; font-weight: 700; }
+      .status-photo-button input { display: none; }
+      .status-photo-preview { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; }
+      .status-photo-preview img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+      .status-section { margin: 22px 0; }
+      .status-section h2 { margin: 0 0 10px; font-size: 14px; }
+      .status-card { display: flex; width: 100%; min-height: 76px; align-items: center; gap: 13px; margin: 6px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fffefa; text-align: left; cursor: pointer; }
+      .status-card:hover { background: #f7f8f2; }
+      .status-card-avatar { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; overflow: hidden; border: 2px solid #45a875; border-radius: 50%; background: var(--soft-green); color: var(--green); font-size: 15px; font-weight: 800; }
+      .status-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .status-card-copy { min-width: 0; flex: 1; }
+      .status-card-copy strong, .status-card-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .status-card-copy strong { font-size: 13px; }
+      .status-card-copy span { margin-top: 5px; color: var(--muted); font-size: 11px; }
+      .status-card-time { flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+      .status-viewer { position: fixed; z-index: 40; inset: 0; display: flex; flex-direction: column; padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); background: #101914; color: white; }
+      .status-viewer-top, .status-viewer-controls { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; }
+      .status-viewer-top { border-bottom: 1px solid #ffffff22; }
+      .status-viewer-heading { display: flex; min-width: 0; align-items: center; gap: 10px; }
+      .status-viewer-heading span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .status-viewer-close, .status-viewer-controls button { min-width: 40px; min-height: 40px; border: 1px solid #ffffff33; border-radius: 12px; background: #ffffff12; color: white; cursor: pointer; }
+      .status-viewer-content { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 18px 0; text-align: center; }
+      .status-viewer-content img { max-width: 100%; max-height: 58vh; border-radius: 14px; object-fit: contain; }
+      .status-viewer-text { max-width: 760px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(20px, 5vw, 34px); line-height: 1.45; }
+      .status-viewer-controls { justify-content: center; }
+      .status-viewer-controls button:disabled { opacity: .45; cursor: default; }
+      .status-viewer-delete { color: #ffd2cb !important; }
+      .call-card, .settings-card { display: flex; align-items: center; gap: 12px; margin: 9px 0; padding: 14px; border: 1px solid var(--line); border-radius: 17px; background: #fffefa; }
+      .call-copy, .setting-copy { min-width: 0; flex: 1; }
+      .call-copy strong, .call-copy span, .setting-copy strong, .setting-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .call-copy strong, .setting-copy strong { font-size: 13px; }
+      .call-copy span, .setting-copy span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .call-direction { color: var(--green); font-size: 18px; }
+      .empty-note { padding: 30px 12px; color: var(--muted); font-size: 13px; text-align: center; }
+      .page-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+      .page-toolbar .search-box { flex: 1; }
+      .directory-label { margin: 21px 0 7px; color: #78827a; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+      .directory-contact { display: flex; width: 100%; align-items: center; gap: 12px; border: 0; border-radius: 15px; padding: 10px 8px; background: transparent; text-align: left; cursor: pointer; }
+      .directory-contact:hover { background: #f1f1e9; }
+      .directory-copy { min-width: 0; flex: 1; }
+      .directory-copy strong, .directory-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .directory-copy strong { font-size: 13px; }
+      .directory-copy span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .settings-profile { display: flex; align-items: center; gap: 16px; margin: 18px 0 25px; padding: 17px; border: 1px solid var(--line); border-radius: 19px; background: #fffefa; }
+      .settings-profile .avatar { width: 62px; height: 62px; border-radius: 21px; font-size: 17px; }
+      .settings-profile-copy { min-width: 0; flex: 1; }
+      .settings-profile-copy strong, .settings-profile-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .settings-profile-copy strong { font-size: 14px; }
+      .settings-profile-copy span { margin-top: 5px; color: var(--muted); font-size: 11px; }
+      .settings-form { max-width: 620px; }
+      .settings-form .primary-button { margin-top: 6px; }
+      .settings-section { max-width: 620px; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 24px; }
+      .settings-section h2 { margin: 0 0 7px; font-size: 17px; letter-spacing: -.5px; }
+      .settings-section > p { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      .number-option { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin: 9px 0; padding: 13px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+      .number-copy { min-width: 120px; flex: 1; }
+      .number-copy strong, .number-copy span { display: block; }
+      .number-copy strong { font-size: 13px; }
+      .number-copy span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .number-price { color: var(--green); font-size: 12px; font-weight: 800; white-space: nowrap; }
+      .number-price small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 500; text-align: right; }
+      .number-status-card { display: grid; gap: 7px; margin: 13px 0; border: 1px solid #dfe8d5; border-radius: 16px; padding: 14px; background: #f4f7ef; }
+      .number-status-card strong { font-size: 14px; }
+      .number-status-card span, .number-status-card small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+      .inline-button { border: 0; padding: 7px 0; background: transparent; color: #9c4c3a; font-size: 12px; font-weight: 750; cursor: pointer; }
+      .inline-button:disabled { opacity: .6; cursor: wait; }
+      .directory-contact .avatar { border-radius: 50%; }
+      .group-member-list { display: grid; max-height: 260px; gap: 5px; overflow: auto; margin: 12px 0 4px; }
+      .group-member-option { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 13px; padding: 9px; cursor: pointer; }
+      .group-member-option:has(input:checked) { border-color: #b7cba2; background: #f1f5eb; }
+      .group-member-option input { width: 17px; height: 17px; accent-color: var(--green); }
+      .group-member-option .directory-copy { flex: 1; }
+      .group-member-option .avatar { width: 35px; height: 35px; border-radius: 50%; }
+      .mobile-nav { display: none; }
+      .toast { position: fixed; z-index: 20; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); max-width: min(420px, calc(100vw - 36px)); transform: translateY(12px); border-radius: 13px; padding: 13px 16px; background: #203b2c; box-shadow: var(--shadow); color: white; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+      .toast.visible { transform: translateY(0); opacity: 1; }
+      .modal-backdrop { position: fixed; z-index: 15; inset: 0; display: grid; place-items: center; padding: 20px; background: #18251dcc; }
+      .modal { width: min(100%, 420px); border-radius: 23px; padding: 24px; background: var(--white); box-shadow: var(--shadow); }
+      .modal-heading { display: flex; align-items: center; justify-content: space-between; }
+      .modal-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.7px; }
+      .modal .field { margin-top: 18px; }
+      .modal .primary-button { width: 100%; margin-top: 8px; }
+      .install-button { margin-top: 12px; }
+      .boot-screen { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 18% 12%, #dfe9c8 0, transparent 38%), radial-gradient(ellipse at 88% 90%, #d9e8d8 0, transparent 38%), var(--paper); transition: opacity .32s ease, visibility .32s ease; }
+      .boot-screen.is-done { visibility: hidden; opacity: 0; pointer-events: none; }
+      .boot-card { display: grid; justify-items: center; gap: 12px; padding: 28px; text-align: center; }
+      .boot-logo { display: grid; width: 76px; height: 76px; place-items: center; border-radius: 27px 27px 27px 9px; background: var(--green); box-shadow: 0 15px 40px #193d2d30; color: var(--lime); font-size: 39px; font-weight: 900; animation: boot-float 1.8s ease-in-out infinite; }
+      .boot-card strong { font-size: 21px; letter-spacing: -.7px; }
+      .boot-card span { color: var(--muted); font-size: 12px; }
+      .boot-spinner { width: 24px; height: 24px; margin-top: 8px; border: 2px solid #dfe6d9; border-top-color: var(--green); border-radius: 50%; animation: boot-spin .75s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @keyframes boot-float { 50% { transform: translateY(-5px); } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+      @media (max-width: 700px) {
+        html, body { background: var(--white); }
+        .welcome-screen { min-height: 100%; padding: 12px; }
+        .welcome-layout { min-height: 0; grid-template-columns: 1fr; border-radius: 25px; }
+        .welcome-copy { padding: 28px 23px 30px; }
+        .welcome-copy h1 { margin: 25px 0 12px; font-size: clamp(38px, 11vw, 52px); letter-spacing: -2.4px; }
+        .welcome-lede { font-size: 14px; }
+        .welcome-features { gap: 9px; margin: 21px 0 23px; }
+        .welcome-features li { font-size: 12px; }
+        .welcome-art { min-height: 245px; padding: 22px; }
+        .welcome-chat-card { width: min(85%, 310px); padding: 16px; }
+        .welcome-message { margin-top: 10px; padding: 9px 11px; }
+        .welcome-status-chip { right: 7%; bottom: 7%; }
+        .auth-card { padding: 27px 23px; border-radius: 24px; }
+        .workspace { display: block; width: 100%; }
+        .sidebar { position: absolute; inset: 0; z-index: 2; border: 0; padding-bottom: calc(67px + env(safe-area-inset-bottom)); }
+        .sidebar-top { padding: 15px 17px 9px; }
+        .brand-row .brand-mark { font-size: 17px; }
+        .brand-row .brand-icon { width: 34px; height: 34px; }
+        .user-pill { display: none; }
+        .sidebar-navigation { display: none; }
+        .sidebar-heading { margin-top: 19px; }
+        .sidebar-heading h1 { font-size: 23px; }
+        .sidebar-footer { display: none; }
+        .main-panel { position: absolute; inset: 0; z-index: 3; display: none; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+        .workspace.mobile-chat-open .sidebar { display: none; }
+        .workspace.mobile-chat-open .main-panel { display: flex; }
+        .mobile-header { display: flex; min-height: 61px; align-items: center; gap: 9px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+        .mobile-header .brand-mark { font-size: 16px; }
+        .mobile-header .user-pill { display: flex; margin: 0 0 0 auto; border: 0; padding: 0; background: transparent; }
+        .mobile-header .user-pill-copy { display: none; }
+        .mobile-header .icon-button { width: 36px; height: 36px; }
+        .conversation-header { min-height: 68px; padding: 10px 14px; }
+        .conversation-header .icon-button { width: 36px; height: 36px; }
+        .conversation-header .avatar { width: 40px; height: 40px; border-radius: 14px; }
+        .call-session-overlay { padding: 12px; }
+        .call-session-card { width: 100%; }
+        .call-preview-stage { min-height: min(56vh, 430px); }
+        .call-controls { gap: 6px; }
+        .call-control-button { min-height: 40px; padding: 0 12px; font-size: 11px; }
+        .header-actions .icon-button:nth-child(n+2) { display: none; }
+        .header-actions .call-header-button { display: grid; }
+        .message-scroll { gap: 9px; padding: 17px 13px; }
+        .message { max-width: 88%; padding: 10px 11px 7px; }
+        .message-text { font-size: 13px; }
+        .composer { gap: 8px; padding: 10px 12px max(11px, env(safe-area-inset-bottom)); }
+        .composer textarea { min-height: 44px; padding: 12px; font-size: 16px; }
+        .send-button { width: 44px; height: 44px; }
+        .mobile-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; height: calc(64px + env(safe-area-inset-bottom)); grid-template-columns: repeat(5, 1fr); padding: 5px 4px env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: #fffefaed; backdrop-filter: blur(15px); }
+        .mobile-nav button { display: grid; align-content: center; justify-items: center; gap: 3px; border: 0; border-radius: 12px; background: transparent; color: #78827a; font-size: 9px; font-weight: 700; cursor: pointer; }
+        .mobile-nav button.active { background: #edf2e8; color: var(--green); }
+        .mobile-nav svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+        .content-page { padding: 24px 17px; }
+        .content-page h1 { font-size: 26px; }
+        .toast { right: 13px; bottom: calc(78px + env(safe-area-inset-bottom)); left: 13px; max-width: none; text-align: center; }
+      }
+
+      @media (min-width: 701px) and (max-width: 960px) {
+        .workspace { height: calc(100% - 64px - env(safe-area-inset-bottom)); grid-template-columns: 280px minmax(0, 1fr); }
+        .sidebar-top { padding-right: 15px; padding-left: 15px; }
+        .conversation-header { padding-right: 17px; padding-left: 17px; }
+        .message-scroll { padding-right: 25px; padding-left: 25px; }
+      }
+
+      @media (min-width: 701px) and (max-width: 1024px) {
+        .sidebar-navigation { display: none; }
+        .mobile-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; height: calc(64px + env(safe-area-inset-bottom)); grid-template-columns: repeat(5, 1fr); padding: 5px 4px env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: #fffefaed; backdrop-filter: blur(15px); }
+        .mobile-nav button { display: grid; align-content: center; justify-items: center; gap: 3px; border: 0; border-radius: 12px; background: transparent; color: #78827a; font-size: 9px; font-weight: 700; cursor: pointer; }
+        .mobile-nav button.active { background: #edf2e8; color: var(--green); }
+        .mobile-nav svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+      }
+
+      @media (min-width: 961px) and (max-width: 1024px) {
+        .workspace { height: calc(100% - 64px - env(safe-area-inset-bottom)); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="boot-screen" id="bootScreen" role="status" aria-live="polite">
+      <div class="boot-card">
+        <span class="boot-logo" aria-hidden="true">c</span>
+        <strong>Chatter</strong>
+        <span>Getting your space ready…</span>
+        <span class="boot-spinner" aria-hidden="true"></span>
+      </div>
+    </div>
+    <section class="welcome-screen" id="welcomeScreen" aria-label="Welcome to Chatter" hidden>
+      <div class="welcome-layout">
+        <div class="welcome-copy">
+          <div class="brand-mark"><span class="brand-icon">c</span><span>chatter</span></div>
+          <h1 id="welcomeTitle">Good times are better <span>together.</span></h1>
+          <p class="welcome-lede">A simple place to catch up, share little moments, and stay close to the people who matter.</p>
+          <ul class="welcome-features">
+            <li><span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4.2A7.5 7.5 0 1 1 20 11.5Z" /><path d="M8 11h.01M12 11h.01M16 11h.01" /></svg></span>Message friends and make group plans</li>
+            <li><span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5V17l-5-2-2 2c-3-1.2-5.3-3.5-6.5-6.5l2-2L7 3Z" /></svg></span>Talk face-to-face or by voice</li>
+            <li><span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg></span>Share status updates that last 24 hours</li>
+          </ul>
+          <div class="welcome-actions">
+            <button class="primary-button" type="button" data-welcome-action="continue">Create your account <span aria-hidden="true">→</span></button>
+            <button class="welcome-login" type="button" data-welcome-action="login">I already have an account</button>
+          </div>
+          <p class="welcome-note">Your people are just one conversation away.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="welcome-chat-card">
+            <div class="welcome-chat-header"><span class="welcome-avatar">T</span><span><strong>The good ones</strong><small>your friends, all together</small></span></div>
+            <div class="welcome-message">Anyone free this weekend? 🌿</div>
+            <div class="welcome-message outgoing">Count me in! 😊</div>
+            <div class="welcome-message">Can't wait to catch up.</div>
+          </div>
+          <div class="welcome-status-chip"><span class="welcome-status-ring">24</span><span><strong>Little moments</strong><small>Here today, gone tomorrow</small></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="auth-screen" id="authScreen" aria-label="Chatter account">
+      <div class="auth-card">
+        <div class="brand-mark"><span class="brand-icon">c</span><span>chatter</span></div>
+        <h1 id="authTitle">Good conversations start here.</h1>
+        <p class="auth-intro" id="authIntro">Sign in to pick up where you left off and see what your people are sharing.</p>
+        <form id="loginForm">
+          <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" /></div>
+          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required maxlength="128" /></div>
+          <p class="form-error" id="loginError" role="alert"></p>
+          <button class="primary-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <p class="auth-switch">New to Chatter? <button class="text-button" type="button" data-auth-mode="register">Create an account</button></p>
+        </form>
+        <form id="registerForm" hidden>
+          <div class="field"><label for="registerName">Your name</label><input id="registerName" autocomplete="name" placeholder="Name people know you by" required maxlength="40" minlength="2" /></div>
+          <div class="field"><label for="registerPhone">Nigerian phone number</label><input id="registerPhone" type="tel" autocomplete="tel" placeholder="+234 801 234 5678" required /></div>
+          <div class="field"><label for="registerEmail">Email address</label><input id="registerEmail" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" /></div>
+          <div class="field"><label for="registerPassword">Create a password</label><input id="registerPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8" maxlength="128" /></div>
+          <p class="form-error" id="registerError" role="alert"></p>
+          <button class="primary-button" type="submit">Continue <span aria-hidden="true">→</span></button>
+          <p class="auth-switch">Already have an account? <button class="text-button" type="button" data-auth-mode="login">Sign in</button></p>
+        </form>
+        <form id="verifyForm" hidden>
+          <div class="field"><label for="verifyCode">Six-digit email code</label><input id="verifyCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" required minlength="6" maxlength="6" pattern="[0-9]{6}" /></div>
+          <p class="form-error" id="verifyError" role="alert"></p>
+          <button class="primary-button" type="submit">Verify and create account</button>
+          <p class="auth-switch"><button class="text-button" type="button" data-auth-mode="register">Back to sign up</button></p>
+        </form>
+        <div class="auth-note"><span aria-hidden="true">✦</span><span>Your conversations stay connected to your Chatter account. Sign in here to use your existing chats.</span></div>
+      </div>
+    </section>
+
+    <main class="workspace" id="workspace" hidden>
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <div class="brand-row">
+            <div class="brand-mark"><span class="brand-icon">c</span><span>chatter</span></div>
+            <button class="icon-button" type="button" id="newChatButton" aria-label="Start a conversation" title="Start a conversation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
+          <div class="user-pill" id="desktopUser"></div>
+          <nav class="sidebar-navigation" aria-label="App navigation">
+            <button type="button" class="active" data-page="chats">Chats</button>
+            <button type="button" data-page="statuses">Status</button>
+            <button type="button" data-page="communities">Groups</button>
+            <button type="button" data-page="calls">Calls</button>
+            <button type="button" data-page="settings">Settings</button>
+          </nav>
+          <div class="sidebar-heading"><h1 id="listTitle">Your chats</h1><span id="chatCount" class="page-description" style="margin:0"></span></div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+            <input id="chatSearch" type="search" placeholder="Search conversations" autocomplete="off" />
+          </label>
+          <div class="filters" id="filters">
+            <button class="filter-button active" type="button" data-filter="all">All</button>
+            <button class="filter-button" type="button" data-filter="unread">Unread</button>
+            <button class="filter-button" type="button" data-filter="groups">Groups</button>
+          </div>
+        </div>
+        <div class="conversation-list" id="conversationList" role="list"></div>
+        <div class="sidebar-footer">A little closer, wherever you are.</div>
+      </aside>
+
+      <section class="main-panel" id="mainPanel" aria-live="polite">
+        <div class="mobile-header">
+          <div class="brand-mark"><span class="brand-icon">c</span><span>chatter</span></div>
+          <div class="user-pill" id="mobileUser"></div>
+        </div>
+        <div id="panelContent" class="empty-state"></div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="App navigation" hidden>
+      <button class="active" type="button" data-page="chats" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4.2A7.5 7.5 0 1 1 20 11.5Z" /><path d="M8 11h.01M12 11h.01M16 11h.01" /></svg>Chats</button>
+      <button type="button" data-page="statuses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>Status</button>
+      <button type="button" data-page="communities"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3.5 19c.4-3 2.4-4.5 5.5-4.5s5.1 1.5 5.5 4.5M15 14.8c2.8-.4 4.7 1.1 5.3 3.7" /></svg>Groups</button>
+      <button type="button" data-page="calls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5V17l-5-2-2 2c-3-1.2-5.3-3.5-6.5-6.5l2-2L7 3Z" /></svg>Calls</button>
+      <button type="button" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a7.6 7.6 0 0 1-1.7 1l-.2 1.6h-3l-.2-1.6a7.6 7.6 0 0 1-1.7-1l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-2l-1.2-1 1.5-2.6 1.5.6a7.6 7.6 0 0 1 1.7-1l.2-1.6h3l.2 1.6a7.6 7.6 0 0 1 1.7 1l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1 0 2Z" /></svg>Settings</button>
+    </nav>
+
+    <div class="modal-backdrop" id="newChatModal" hidden>
+      <form class="modal" id="newChatForm">
+        <div class="modal-heading"><h2>Start a conversation</h2><button class="icon-button" id="closeNewChat" type="button" aria-label="Close">×</button></div>
+        <p class="page-description" style="margin-top:8px">Add someone using their Chatter phone number.</p>
+        <div class="field"><label for="contactName">Name</label><input id="contactName" autocomplete="name" placeholder="Their name" required minlength="2" maxlength="40" /></div>
+        <div class="field"><label for="contactPhone">Phone number</label><input id="contactPhone" type="tel" autocomplete="tel" placeholder="+234 801 234 5678" required /></div>
+        <p class="form-error" id="contactError" role="alert"></p>
+        <button class="primary-button" type="submit">Find and chat</button>
+      </form>
+    </div>
+    <div class="modal-backdrop" id="createGroupModal" hidden>
+      <form class="modal" id="createGroupForm">
+        <div class="modal-heading"><h2>Create a group</h2><button class="icon-button" id="closeCreateGroup" type="button" aria-label="Close">×</button></div>
+        <p class="page-description" style="margin-top:8px">Give your group a name and choose at least one Chatter contact.</p>
+        <div class="field"><label for="groupName">Group name</label><input id="groupName" autocomplete="off" placeholder="For example, Weekend plans" required minlength="2" maxlength="50" /></div>
+        <div class="field"><label for="groupDescription">Description <span style="font-weight:400">(optional)</span></label><textarea id="groupDescription" maxlength="180" rows="2" placeholder="What is this group for?"></textarea></div>
+        <span class="directory-label">CHOOSE MEMBERS</span>
+        <div class="group-member-list" id="groupMemberList"></div>
+        <p class="form-error" id="groupError" role="alert"></p>
+        <button class="primary-button" id="createGroupSubmit" type="submit">Create group</button>
+      </form>
+    </div>
+    <div class="call-overlay" id="callChoiceDialog" hidden>
+      <section class="call-dialog" role="dialog" aria-modal="true" aria-labelledby="callChoiceTitle">
+        <h2 id="callChoiceTitle">Start a call</h2>
+        <p>Choose how you would like to call. The other person must have Chatter open and online to receive it.</p>
+        <div class="call-choice-actions">
+          <button class="call-choice-button" type="button" id="startAudioCallButton">
+            <span class="call-choice-icon" aria-hidden="true">☎</span>
+            <span><strong>Audio call</strong><small>Use your microphone</small></span>
+          </button>
+          <button class="call-choice-button" type="button" id="startVideoCallButton">
+            <span class="call-choice-icon video" aria-hidden="true">▣</span>
+            <span><strong>Video call</strong><small>Use your camera and microphone</small></span>
+          </button>
+        </div>
+        <p class="call-error" id="callChoiceError" role="alert"></p>
+        <div class="call-actions"><button class="call-action-button" type="button" data-action="close-call-choice">Cancel</button></div>
+      </section>
+    </div>
+    <div class="call-overlay" id="incomingCallDialog" hidden>
+      <section class="call-dialog" role="alertdialog" aria-modal="true" aria-labelledby="incomingCallTitle">
+        <h2 id="incomingCallTitle">Incoming call</h2>
+        <p id="incomingCallDescription"></p>
+        <p class="call-error" id="incomingCallError" role="alert"></p>
+        <div class="call-actions">
+          <button class="call-action-button" type="button" id="acceptCallButton">Answer</button>
+          <button class="call-action-button decline" type="button" id="declineCallButton">Decline</button>
+        </div>
+      </section>
+    </div>
+    <div class="call-overlay call-session-overlay" id="callSessionDialog" hidden>
+      <section class="call-session-card" role="dialog" aria-modal="true" aria-labelledby="callSessionTitle">
+        <div class="call-session-heading">
+          <div><small>CHATTER CALL</small><h2 id="callSessionTitle"></h2><p id="callSessionStatus">Connecting…</p></div>
+          <span class="call-duration" id="callDuration">00:00</span>
+        </div>
+        <div class="call-preview-stage">
+          <video id="remoteCallVideo" autoplay playsinline muted hidden></video>
+          <video id="callPreviewVideo" autoplay playsinline muted hidden></video>
+          <audio id="remoteCallAudio" autoplay></audio>
+          <div class="audio-call-avatar" id="audioCallAvatar"></div>
+          <div class="call-preview-caption" id="callPreviewCaption">Waiting for the other person to answer…</div>
+        </div>
+        <div class="call-controls">
+          <button class="call-control-button" type="button" id="toggleMicrophoneButton">Mute mic</button>
+          <button class="call-control-button" type="button" id="toggleCameraButton" hidden>Turn camera off</button>
+          <button class="call-control-button" type="button" id="shareScreenButton" hidden>Share screen</button>
+          <button class="call-control-button end" type="button" id="endCallButton">End call</button>
+        </div>
+      </section>
+    </div>
+    <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+    <div class="status-viewer" id="statusViewer" role="dialog" aria-modal="true" aria-label="Status update" hidden></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        const $ = (selector) => document.querySelector(selector);
+        const state = {
+          user: null,
+          chats: [],
+          contacts: [],
+          phoneContacts: [],
+          contactsLoaded: false,
+          contactsError: "",
+          statuses: [],
+          statusesLoaded: false,
+          statusesError: "",
+          statusPhoto: null,
+          statusDraft: "",
+          statusIndex: -1,
+          pushConfig: null,
+          pushEnabled: false,
+          pushSupported: true,
+          pushError: "",
+          numberStore: null,
+          numberStoreError: "",
+          activeId: null,
+          page: "chats",
+          filter: "all",
+          search: "",
+          directorySearch: "",
+          pendingEmail: "",
+          welcomeSession: null
+        };
+        let toastTimer;
+        let events;
+        let pendingInstallPrompt = null;
+        let incomingCall = null;
+        let activeCall = null;
+        let callMediaStream = null;
+        let callStartedAt = 0;
+        let callDurationTimer = 0;
+        let callDisconnectTimer = 0;
+        let microphoneEnabled = true;
+        let cameraEnabled = true;
+        let screenShareStream = null;
+        let screenShareActive = false;
+        let incomingCallTone = null;
+        let audioEngine = null;
+
+        function finishBoot() {
+          $("#bootScreen").classList.add("is-done");
+        }
+
+        function updateVisualViewportHeight() {
+          const height = window.visualViewport?.height || window.innerHeight;
+          document.documentElement.style.setProperty("--visual-viewport-height", `${height}px`);
+        }
+
+        updateVisualViewportHeight();
+        window.visualViewport?.addEventListener("resize", updateVisualViewportHeight);
+
+        const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+
+        async function api(path, options = {}) {
+          const response = await fetch(path, {
+            ...options,
+            credentials: "same-origin",
+            headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers }
+          });
+          let result;
+          try { result = await response.json(); }
+          catch { throw new Error("The server returned an invalid response. Please try again."); }
+          if (!response.ok) throw new Error(result.error || result.message || "The request could not be completed.");
+          return result;
+        }
+
+        function toast(message) {
+          const node = $("#toast");
+          node.textContent = message;
+          node.classList.add("visible");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => node.classList.remove("visible"), 3000);
+        }
+
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.addEventListener("message", (event) => {
+            if (event.data?.type === "message-notification") toast(`New message from ${event.data.title}.`);
+          });
+        }
+
+        function setAuthMode(mode) {
+          $("#loginForm").hidden = mode !== "login";
+          $("#registerForm").hidden = mode !== "register";
+          $("#verifyForm").hidden = mode !== "verify";
+          $("#authTitle").textContent = mode === "verify" ? "Check your inbox." : mode === "register" ? "Make yourself at home." : "Good conversations start here.";
+          $("#authIntro").textContent = mode === "verify"
+            ? `Enter the code we sent to ${state.pendingEmail}.`
+            : mode === "register" ? "Create your account and bring your conversations together." : "Sign in to pick up where you left off and see what your people are sharing.";
+          $("#loginError").textContent = "";
+          $("#registerError").textContent = "";
+          $("#verifyError").textContent = "";
+        }
+
+        function initials(name = "") {
+          return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "?";
+        }
+
+        function avatar(user, small = false) {
+          const size = small ? " small" : "";
+          const photo = user.avatarUrl ? `<img src="${escapeHtml(user.avatarUrl)}" alt="" />` : escapeHtml(user.initials || initials(user.name));
+          return `<span class="avatar${size}" aria-hidden="true">${photo}</span>`;
+        }
+
+        function personPill() {
+          const content = `${avatar({ ...state.user, initials: initials(state.user.name) }, true)}<span class="user-pill-copy"><strong>${escapeHtml(state.user.name)}</strong><span>${escapeHtml(state.user.email || "Chatter account")}</span></span>`;
+          $("#desktopUser").innerHTML = `${content}<button class="icon-button" type="button" data-page="settings" aria-label="Open settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="m19 13 2 1.5-2 3.4-2.4-.8a8 8 0 0 1-1.5.9l-.4 2.5h-4l-.4-2.5a8 8 0 0 1-1.5-.9l-2.4.8-2-3.4L6.3 13a8 8 0 0 1 0-2L4.4 9.5l2-3.4 2.4.8a8 8 0 0 1 1.5-.9l.4-2.5h4l.4 2.5a8 8 0 0 1 1.5.9l2.4-.8 2 3.4L19 11a8 8 0 0 1 0 2Z" /></svg></button>`;
+          $("#mobileUser").innerHTML = `${avatar({ ...state.user, initials: initials(state.user.name) }, true)}<button class="icon-button" type="button" data-page="settings" aria-label="Open settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" /><path d="m19 13 2 1.5-2 3.4-2.4-.8a8 8 0 0 1-1.5.9l-.4 2.5h-4l-.4-2.5a8 8 0 0 1-1.5-.9l-2.4.8-2-3.4L6.3 13a8 8 0 0 1 0-2L4.4 9.5l2-3.4 2.4.8a8 8 0 0 1 1.5-.9l.4-2.5h4l.4 2.5a8 8 0 0 1 1.5.9l2.4-.8 2 3.4L19 11a8 8 0 0 1 0 2Z" /></svg></button>`;
+        }
+
+        function formatCallDuration(seconds) {
+          return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+        }
+
+        function callMediaErrorMessage(error, type) {
+          if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") {
+            return "Allow microphone access in your browser. Video calls also need camera access.";
+          }
+          if (error.name === "NotFoundError") {
+            return type === "video" ? "No compatible microphone or camera was found. Try an audio call." : "No compatible microphone was found.";
+          }
+          if (error.name === "AbortError" || error.name === "NotReadableError") {
+            return "The microphone or camera could not start. Close other apps using it and try again.";
+          }
+          if (error.name === "SecurityError") return "Microphone and camera access requires a secure HTTPS connection.";
+          return "The microphone or camera could not be opened. Check your device and browser permissions.";
+        }
+
+        function releaseCallMedia() {
+          if (callDurationTimer) window.clearInterval(callDurationTimer);
+          if (callDisconnectTimer) window.clearTimeout(callDisconnectTimer);
+          callDurationTimer = 0;
+          callDisconnectTimer = 0;
+          const peerConnection = activeCall?.peerConnection;
+          if (peerConnection) {
+            peerConnection.onicecandidate = null;
+            peerConnection.ontrack = null;
+            peerConnection.onconnectionstatechange = null;
+            peerConnection.close();
+          }
+          callMediaStream?.getTracks().forEach((track) => track.stop());
+          callMediaStream = null;
+          callStartedAt = 0;
+          for (const selector of ["#callPreviewVideo", "#remoteCallVideo", "#remoteCallAudio"]) {
+            const media = $(selector);
+            media.pause?.();
+            media.srcObject = null;
+          }
+          $("#callPreviewVideo").hidden = true;
+          $("#remoteCallVideo").hidden = true;
+        }
+
+        function closeCallUi() {
+          activeCall = null;
+          incomingCall = null;
+          releaseCallMedia();
+          if (screenShareStream) {
+            screenShareStream.getTracks().forEach((track) => track.stop());
+            screenShareStream = null;
+          }
+          screenShareActive = false;
+          $("#shareScreenButton").hidden = true;
+          $("#shareScreenButton").textContent = "Share screen";
+          $("#callChoiceDialog").hidden = true;
+          $("#incomingCallDialog").hidden = true;
+          $("#callSessionDialog").hidden = true;
+          stopCallTone();
+        }
+
+        function isScreenShareSupported() {
+          const isAndroidWebView = /Android/i.test(navigator.userAgent) && !/Chrome\//i.test(navigator.userAgent) && !/CriOS\//i.test(navigator.userAgent);
+          return !!(navigator.mediaDevices?.getDisplayMedia && !isAndroidWebView && window.isSecureContext);
+        }
+
+        function ensureCallTone() {
+          if (incomingCallTone) return;
+          try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioEngine = new AudioContextClass();
+            const oscillator = audioEngine.createOscillator();
+            const gainNode = audioEngine.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.value = 880;
+            gainNode.gain.value = 0.03;
+            oscillator.connect(gainNode);
+            gainNode.connect(audioEngine.destination);
+            oscillator.start();
+            const stopAt = () => {
+              if (!incomingCallTone) return;
+              oscillator.stop();
+              oscillator.disconnect();
+              gainNode.disconnect();
+              incomingCallTone = null;
+            };
+            incomingCallTone = { stopAt, oscillator, gainNode };
+            setTimeout(() => {
+              if (!incomingCallTone) return;
+              oscillator.frequency.value = 660;
+              if (audioEngine?.state === "suspended") audioEngine.resume().catch(() => {});
+            }, 350);
+            setTimeout(() => {
+              if (!incomingCallTone) return;
+              stopAt();
+            }, 1700);
+          } catch (error) {
+            console.warn("Could not start the call tone:", error);
+          }
+        }
+
+        function stopCallTone() {
+          if (!incomingCallTone) return;
+          incomingCallTone.stopAt();
+          incomingCallTone = null;
+          if (audioEngine && audioEngine.state !== "closed") {
+            audioEngine.close().catch(() => {});
+          }
+          audioEngine = null;
+        }
+
+        async function endCall() {
+          const callId = activeCall?.id;
+          if (callId) {
+            try {
+              await api(`/api/calls/${encodeURIComponent(callId)}/end`, { method: "POST" });
+            } catch (error) {
+              console.error("Could not notify the other person that the call ended:", error);
+              toast(`Call ended here, but the other person may not be notified: ${error.message}`);
+            }
+          }
+          closeCallUi();
+        }
+
+        async function sendCallSignal(call, signalType, data) {
+          if (!call.id || activeCall !== call) return;
+          await api(`/api/calls/${encodeURIComponent(call.id)}/signal`, {
+            method: "POST",
+            body: JSON.stringify({ signalType, data })
+          });
+        }
+
+        async function createCallPeerConnection(call) {
+          const config = await api("/api/rtc-config");
+          if (activeCall !== call) throw new Error("The call ended before a connection could be made.");
+          const peerConnection = new RTCPeerConnection({ iceServers: config.iceServers });
+          call.peerConnection = peerConnection;
+          for (const track of callMediaStream.getTracks()) peerConnection.addTrack(track, callMediaStream);
+
+          peerConnection.onicecandidate = (event) => {
+            if (!event.candidate || activeCall !== call) return;
+            sendCallSignal(call, "candidate", event.candidate.toJSON()).catch((error) => {
+              console.error("Could not send call network information:", error);
+              toast(`Call connection issue: ${error.message}`);
+            });
+          };
+          peerConnection.ontrack = (event) => {
+            if (activeCall !== call || !event.streams[0]) return;
+            const remoteStream = event.streams[0];
+            const remoteAudio = $("#remoteCallAudio");
+            if (remoteAudio.srcObject !== remoteStream) {
+              remoteAudio.srcObject = remoteStream;
+              remoteAudio.play().catch((error) => {
+                if (error.name !== "AbortError" && activeCall === call) toast("Tap the call window to allow audio playback.");
+              });
+            }
+            if (call.type === "video" && event.track.kind === "video") {
+              const video = $("#remoteCallVideo");
+              if (video.srcObject !== remoteStream) video.srcObject = remoteStream;
+              video.hidden = false;
+              $("#callPreviewVideo").hidden = false;
+              $("#audioCallAvatar").hidden = true;
+              video.play().catch((error) => {
+                if (error.name !== "AbortError" && activeCall === call) toast("The other person's video could not be displayed.");
+              });
+            }
+          };
+          peerConnection.onconnectionstatechange = () => {
+            if (activeCall !== call) return;
+            if (peerConnection.connectionState === "connected") {
+              if (callDisconnectTimer) window.clearTimeout(callDisconnectTimer);
+              callDisconnectTimer = 0;
+              $("#callSessionStatus").textContent = `Connected with ${call.peerName}.`;
+              $("#callPreviewCaption").textContent = "Call connected.";
+              if (!callStartedAt) {
+                callStartedAt = Date.now();
+                callDurationTimer = window.setInterval(() => {
+                  $("#callDuration").textContent = formatCallDuration(Math.floor((Date.now() - callStartedAt) / 1000));
+                }, 1000);
+              }
+            } else if (peerConnection.connectionState === "disconnected") {
+              $("#callSessionStatus").textContent = "Connection interrupted. Trying to reconnect…";
+              if (!callDisconnectTimer) {
+                callDisconnectTimer = window.setTimeout(() => {
+                  callDisconnectTimer = 0;
+                  if (activeCall === call && peerConnection.connectionState !== "connected") {
+                    toast("The call ended because the connection was lost.");
+                    endCall();
+                  }
+                }, 15000);
+              }
+            } else if (peerConnection.connectionState === "failed") {
+              $("#callSessionStatus").textContent = "Could not connect. Check the network and try again.";
+              toast("The call could not connect. Some networks require a TURN relay.");
+              endCall();
+            }
+          };
+          return peerConnection;
+        }
+
+        function showCallSession(call, outgoing) {
+          $("#callChoiceDialog").hidden = true;
+          $("#incomingCallDialog").hidden = true;
+          $("#callSessionTitle").textContent = `${call.type === "video" ? "Video" : "Audio"} call with ${call.peerName}`;
+          $("#callSessionStatus").textContent = outgoing ? `Calling ${call.peerName}…` : "Connecting…";
+          $("#callPreviewCaption").textContent = outgoing ? "Waiting for the other person to answer…" : "Joining the call…";
+          $("#audioCallAvatar").textContent = initials(call.peerName);
+          $("#audioCallAvatar").hidden = call.type === "video";
+          $("#callPreviewVideo").hidden = call.type !== "video";
+          $("#remoteCallVideo").hidden = true;
+          $("#toggleCameraButton").hidden = call.type !== "video";
+          $("#toggleMicrophoneButton").textContent = "Mute mic";
+          $("#toggleCameraButton").textContent = "Turn camera off";
+          $("#shareScreenButton").hidden = !(call.type === "video" && isScreenShareSupported());
+          $("#shareScreenButton").textContent = screenShareActive ? "Stop sharing" : "Share screen";
+          $("#callDuration").textContent = "00:00";
+          $("#callSessionDialog").hidden = false;
+          if (call.type === "video") {
+            const video = $("#callPreviewVideo");
+            video.srcObject = callMediaStream;
+            video.play().catch((error) => {
+              if (error.name !== "AbortError") toast("Your camera preview could not be displayed.");
+            });
+          }
+        }
+
+        async function startCall(type) {
+          const chat = activeChat();
+          const error = $("#callChoiceError");
+          if (!chat || chat.group || chat.self || !chat.contactId) {
+            error.textContent = "Calls are available only in a one-to-one conversation.";
+            return;
+          }
+          if (activeCall || incomingCall) {
+            error.textContent = "Finish your current call before starting another.";
+            return;
+          }
+          if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === "undefined") {
+            error.textContent = "Calls require a supported browser and a secure HTTPS connection.";
+            return;
+          }
+          const buttons = [$("#startAudioCallButton"), $("#startVideoCallButton")];
+          buttons.forEach((button) => { button.disabled = true; });
+          try {
+            callMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
+          } catch (error) {
+            console.warn("Could not open call media:", error);
+            $("#callChoiceError").textContent = callMediaErrorMessage(error, type);
+            buttons.forEach((button) => { button.disabled = false; });
+            return;
+          }
+          microphoneEnabled = true;
+          cameraEnabled = true;
+          activeCall = {
+            id: null, chatId: chat.id, type, role: "caller", peerName: chat.name,
+            peerConnection: null, pendingCandidates: []
+          };
+          try {
+            const result = await api("/api/calls", {
+              method: "POST",
+              body: JSON.stringify({ chatId: chat.id, type })
+            });
+            activeCall.id = result.callId;
+            showCallSession(activeCall, true);
+          } catch (error) {
+            console.error("Could not start the call:", error);
+            activeCall = null;
+            releaseCallMedia();
+            $("#callChoiceError").textContent = error.message;
+          } finally {
+            buttons.forEach((button) => { button.disabled = false; });
+          }
+        }
+
+        async function toggleScreenShare() {
+          if (!activeCall || activeCall.type !== "video" || !isScreenShareSupported()) {
+            toast("Screen sharing is not available in this browser or app environment.");
+            return;
+          }
+          if (screenShareActive) {
+            screenShareStream?.getTracks().forEach((track) => track.stop());
+            screenShareStream = null;
+            screenShareActive = false;
+            $("#shareScreenButton").textContent = "Share screen";
+            return;
+          }
+          try {
+            const displayStream = await navigator.mediaDevices.getDisplayMedia({
+              video: {
+                frameRate: 30,
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+              },
+              audio: false
+            });
+            screenShareStream = displayStream;
+            screenShareActive = true;
+            $("#shareScreenButton").textContent = "Stop sharing";
+            const screenTrack = displayStream.getVideoTracks()[0];
+            if (screenTrack) {
+              screenTrack.addEventListener("ended", () => {
+                if (!screenShareActive) return;
+                screenShareActive = false;
+                screenShareStream = null;
+                $("#shareScreenButton").textContent = "Share screen";
+                toast("Screen sharing stopped.");
+              });
+            }
+            const existing = activeCall.peerConnection;
+            if (existing && callMediaStream) {
+              const currentTracks = [...existing.getSenders()].map((sender) => sender.track).filter(Boolean);
+              if (!currentTracks.includes(screenTrack)) {
+                existing.getSenders().forEach((sender) => {
+                  if (sender.track && sender.track.kind === "video") {
+                    existing.removeTrack(sender);
+                  }
+                });
+                existing.addTrack(screenTrack, displayStream);
+              }
+            }
+            toast("Screen sharing is active.");
+          } catch (error) {
+            console.warn("Could not share the screen:", error);
+            toast(error.name === "NotAllowedError" ? "Choose a screen or window to share, then try again." : "Screen sharing could not start in this browser.");
+          }
+        }
+
+        async function declineIncomingCall() {
+          if (!incomingCall) return;
+          const call = incomingCall;
+          $("#declineCallButton").disabled = true;
+          try {
+            await api(`/api/calls/${encodeURIComponent(call.callId)}/decline`, { method: "POST" });
+            closeCallUi();
+          } catch (error) {
+            console.error("Could not decline the incoming call:", error);
+            $("#incomingCallError").textContent = error.message;
+          } finally {
+            $("#declineCallButton").disabled = false;
+          }
+        }
+
+        async function acceptIncomingCall() {
+          if (!incomingCall || activeCall) return;
+          if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === "undefined") {
+            $("#incomingCallError").textContent = "Answering calls requires a supported browser and a secure HTTPS connection.";
+            return;
+          }
+          const invitation = incomingCall;
+          const button = $("#acceptCallButton");
+          button.disabled = true;
+          $("#incomingCallError").textContent = "";
+          ensureCallTone();
+          try {
+            callMediaStream = await navigator.mediaDevices.getUserMedia({
+              audio: true, video: invitation.callType === "video"
+            });
+            microphoneEnabled = true;
+            cameraEnabled = true;
+            activeCall = {
+              id: invitation.callId, chatId: invitation.chatId, type: invitation.callType,
+              role: "callee", peerName: invitation.callerName, peerConnection: null, pendingCandidates: []
+            };
+            await createCallPeerConnection(activeCall);
+            await api(`/api/calls/${encodeURIComponent(activeCall.id)}/accept`, { method: "POST" });
+            incomingCall = null;
+            stopCallTone();
+            showCallSession(activeCall, false);
+          } catch (error) {
+            console.error("Could not answer the incoming call:", error);
+            if (activeCall?.id === invitation.callId) {
+              try {
+                await api(`/api/calls/${encodeURIComponent(invitation.callId)}/end`, { method: "POST" });
+              } catch (endError) {
+                console.error("Could not close the unanswered call:", endError);
+              }
+              closeCallUi();
+            } else {
+              callMediaStream?.getTracks().forEach((track) => track.stop());
+              callMediaStream = null;
+              try {
+                await api(`/api/calls/${encodeURIComponent(invitation.callId)}/decline`, { method: "POST" });
+              } catch (declineError) {
+                console.error("Could not decline the call after media access failed:", declineError);
+              }
+              incomingCall = null;
+              $("#incomingCallDialog").hidden = true;
+            }
+            toast(`Could not answer the call: ${callMediaErrorMessage(error, invitation.callType)}`);
+          } finally {
+            button.disabled = false;
+          }
+        }
+
+        async function receiveCallSignal(event) {
+          const call = activeCall;
+          const peerConnection = call?.peerConnection;
+          if (!call || call.id !== event.callId || !peerConnection) return;
+          if (event.signalType === "candidate") {
+            if (peerConnection.remoteDescription) await peerConnection.addIceCandidate(new RTCIceCandidate(event.data));
+            else call.pendingCandidates.push(event.data);
+            return;
+          }
+          if (event.signalType === "offer" && call.role === "callee") {
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(event.data));
+            for (const candidate of call.pendingCandidates.splice(0)) {
+              await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+            }
+            const answer = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answer);
+            await sendCallSignal(call, "answer", peerConnection.localDescription.toJSON());
+          } else if (event.signalType === "answer" && call.role === "caller") {
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(event.data));
+            for (const candidate of call.pendingCandidates.splice(0)) {
+              await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+            }
+          }
+        }
+
+        async function handleCallEvent(event) {
+          if (event.action === "incoming") {
+            if (activeCall || incomingCall) {
+              try {
+                await api(`/api/calls/${encodeURIComponent(event.callId)}/decline`, { method: "POST" });
+              } catch (error) {
+                console.error("Could not decline another incoming call:", error);
+              }
+              return;
+            }
+            incomingCall = event;
+            $("#incomingCallTitle").textContent = `${event.callerName} is calling`;
+            $("#incomingCallDescription").textContent = `${event.callType === "video" ? "Video" : "Audio"} call`;
+            $("#incomingCallError").textContent = "";
+            $("#incomingCallDialog").hidden = false;
+            if (document.visibilityState === "visible") navigator.vibrate?.([250, 150, 250]);
+            ensureCallTone();
+            return;
+          }
+          if (event.action === "accepted" && activeCall?.id === event.callId && activeCall.role === "caller") {
+            try {
+              const peerConnection = await createCallPeerConnection(activeCall);
+              const offer = await peerConnection.createOffer();
+              await peerConnection.setLocalDescription(offer);
+              await sendCallSignal(activeCall, "offer", peerConnection.localDescription.toJSON());
+              $("#callSessionStatus").textContent = `Connecting with ${activeCall.peerName}…`;
+            } catch (error) {
+              console.error("Could not establish the call:", error);
+              toast(`Could not establish the call: ${error.message}`);
+              await endCall();
+            }
+            return;
+          }
+          if (event.action === "signal") {
+            try {
+              await receiveCallSignal(event);
+            } catch (error) {
+              console.error("Could not process call connection data:", error);
+              toast(`Call connection issue: ${error.message}`);
+              await endCall();
+            }
+            return;
+          }
+          if (event.action === "declined" && activeCall?.id === event.callId) {
+            closeCallUi();
+            toast("The other person declined the call.");
+          } else if (event.action === "ended") {
+            if (activeCall?.id === event.callId) {
+              closeCallUi();
+              toast(event.reason === "no-answer" ? "The call was not answered." : "The call has ended.");
+            } else if (incomingCall?.callId === event.callId) {
+              closeCallUi();
+              toast("The incoming call has ended.");
+            }
+          }
+        }
+
+        function activeChat() {
+          return state.chats.find((chat) => chat.id === state.activeId) || null;
+        }
+
+        function visibleChats() {
+          return state.chats.filter((chat) => {
+            const matchesFilter = state.filter === "all" ||
+              (state.filter === "unread" && chat.unread > 0) ||
+              (state.filter === "groups" && chat.group);
+            return matchesFilter && `${chat.name} ${chat.preview}`.toLowerCase().includes(state.search.toLowerCase());
+          });
+        }
+
+        function renderList() {
+          const chats = visibleChats();
+          $("#chatCount").textContent = String(chats.length);
+          $("#listTitle").textContent = state.page === "communities" ? "Your groups" : "Your chats";
+          $("#filters").hidden = state.page === "communities";
+          $("#conversationList").innerHTML = chats.length ? chats.map((chat) => `
+            <button class="conversation-item${chat.id === state.activeId ? " active" : ""}" type="button" role="listitem" data-chat-id="${escapeHtml(chat.id)}" aria-current="${chat.id === state.activeId ? "true" : "false"}">
+              ${avatar(chat)}
+              <span class="conversation-info">
+                <span class="conversation-top"><strong>${escapeHtml(chat.name)}</strong><time>${escapeHtml(chat.time || "")}</time></span>
+                <span class="conversation-bottom"><span>${chat.online ? '<i class="online-dot"></i>' : ""}${escapeHtml(chat.preview || (chat.group ? "A new group conversation" : "Start a conversation"))}</span></span>
+              </span>
+            </button>`).join("") : `<div class="empty-note">${state.page === "communities" ? "Your groups will show up here." : state.search ? "No conversations match that search." : "No conversations yet. Start one with the + button."}</div>`;
+          document.querySelectorAll(".filter-button").forEach((button) => {
+            button.classList.toggle("active", button.dataset.filter === state.filter);
+          });
+        }
+
+        function messageMarkup(message) {
+          const image = message.attachment?.url ? `<img class="message-image" src="${escapeHtml(message.attachment.url)}" alt="${escapeHtml(message.attachment.name || "Shared image")}" />` : "";
+          const call = message.call ? `${message.call.type === "audio" ? "Voice" : "Video"} call${message.call.status ? ` · ${escapeHtml(message.call.status)}` : ""}` : "";
+          return `<article class="message${message.from === "you" ? " outgoing" : ""}">
+            ${message.sender ? `<span class="message-sender">${escapeHtml(message.sender)}</span>` : ""}
+            ${image}<p class="message-text">${escapeHtml(message.text || call)}</p>
+            <time class="message-time">${escapeHtml(message.time || "")}</time>
+          </article>`;
+        }
+
+        function syncMessageScroll(force = false) {
+          const scroller = $("#messageScroll");
+          if (!scroller) return;
+          const shouldAutoScroll = force || (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 180);
+          if (shouldAutoScroll) scroller.scrollTop = scroller.scrollHeight;
+        }
+
+        function renderConversation(chat) {
+          if (!chat) {
+            $("#panelContent").className = "empty-state";
+            $("#panelContent").innerHTML = `<span class="empty-art" aria-hidden="true">✳</span><h2>A good place to catch up.</h2><p>Choose a conversation to see the latest messages, or start a new one with someone you know.</p>`;
+            return;
+          }
+          const panel = $("#panelContent");
+          panel.className = "conversation-shell";
+          panel.innerHTML = `
+            <div class="conversation-header">
+              <button class="icon-button mobile-back" type="button" data-action="back" aria-label="Back to chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" /></svg></button>
+              ${avatar(chat)}
+              <span class="conversation-title"><strong>${escapeHtml(chat.name)}</strong><span>${chat.online ? '<i class="online-dot"></i>Online now' : escapeHtml(chat.status || (chat.group ? "Group conversation" : "Chatter contact"))}</span></span>
+              <span class="header-actions">
+                ${chat.contactId && !chat.group && !chat.self ? `<button class="icon-button call-header-button" type="button" data-action="call-options" aria-label="Call ${escapeHtml(chat.name)}" title="Start an audio or video call">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.3 9.2a14 14 0 0 0 6.5 6.5l1.7-1.7 3.7 2.8-.8 3a1.5 1.5 0 0 1-1.7 1.1A18.8 18.8 0 0 1 3.1 6.3a1.5 1.5 0 0 1 1.1-1.7l3-.8Z" /></svg>
+                </button>` : ""}
+                <button class="icon-button" type="button" data-action="search-messages" aria-label="Search in chat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg></button>
+              </span>
+            </div>
+            <div class="message-scroll" id="messageArea">
+              ${chat.messages.length ? `<span class="day-label">Your conversation</span>${chat.messages.map(messageMarkup).join("")}` : `<div class="empty-state"><span class="empty-art" aria-hidden="true">✦</span><h2>Say hello to ${escapeHtml(chat.name.split(" ")[0])}.</h2><p>This is the start of your conversation.</p></div>`}
+            </div>
+            <form class="composer" id="messageForm">
+              <textarea id="messageInput" inputmode="text" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" autocorrect="on" spellcheck="true" maxlength="4000" rows="1" placeholder="Write a message..." aria-label="Write a message"></textarea>
+              <button class="send-button" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z" /><path d="M9.7 13.3 21 3" /></svg></button>
+            </form>`;
+          const input = $("#messageInput");
+          if (input) {
+            const resizeInput = () => {
+              input.style.height = "auto";
+              input.style.height = `${Math.min(input.scrollHeight, 130)}px`;
+              requestAnimationFrame(() => syncMessageScroll(true));
+            };
+            input.addEventListener("input", resizeInput);
+            input.addEventListener("focus", () => {
+              requestAnimationFrame(() => {
+                syncMessageScroll(true);
+                if (!window.matchMedia("(max-width: 700px)").matches) {
+                  input.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                }
+                $("#workspace")?.classList.toggle("mobile-chat-open", true);
+              });
+            });
+            input.addEventListener("blur", () => {
+              if (window.matchMedia("(max-width: 700px)").matches && input.value.trim().length > 0) {
+                requestAnimationFrame(() => input.focus());
+              }
+            });
+            input.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+                event.preventDefault();
+                input.form?.requestSubmit();
+              }
+            });
+            resizeInput();
+          }
+          requestAnimationFrame(() => syncMessageScroll(true));
+        }
+
+        function callRows() {
+          return state.chats.flatMap((chat) => chat.messages.filter((message) => message.call).map((message) => ({ chat, message })))
+            .sort((a, b) => (b.message.createdAt || "").localeCompare(a.message.createdAt || ""));
+        }
+
+        function statusAge(createdAt) {
+          const minutes = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000));
+          if (minutes < 1) return "Just now";
+          if (minutes < 60) return `${minutes} min ago`;
+          const hours = Math.floor(minutes / 60);
+          if (hours < 24) return `${hours} hr${hours === 1 ? "" : "s"} ago`;
+          return "Expired";
+        }
+
+        function statusCard(status) {
+          const photo = status.avatarUrl
+            ? `<img src="${escapeHtml(status.avatarUrl)}" alt="" />`
+            : escapeHtml(initials(status.name));
+          const preview = status.text || (status.photoUrl ? "Photo update" : "Status update");
+          return `<button class="status-card" type="button" data-status-id="${escapeHtml(status.id)}">
+            <span class="status-card-avatar">${photo}</span>
+            <span class="status-card-copy"><strong>${escapeHtml(status.name)}</strong><span>${escapeHtml(preview)}</span></span>
+            <time class="status-card-time">${escapeHtml(statusAge(status.createdAt))}</time>
+          </button>`;
+        }
+
+        function renderStatusPage() {
+          const panel = $("#panelContent");
+          const mine = state.statuses.filter((status) => status.userId === state.user.id);
+          const contactsById = new Map();
+          for (const status of state.statuses) {
+            if (status.userId === state.user.id) continue;
+            if (!contactsById.has(status.userId)) contactsById.set(status.userId, []);
+            contactsById.get(status.userId).push(status);
+          }
+          panel.className = "content-page status-page";
+          panel.innerHTML = `
+            <h1>Status</h1>
+            <p class="page-description">Share a moment with your Chatter contacts. Recent updates from connected contacts appear here and disappear after 24 hours.</p>
+            <form class="status-compose" id="statusForm">
+              <label for="statusText"><strong>Share an update</strong></label>
+              <textarea id="statusText" maxlength="700" placeholder="What's happening?">${escapeHtml(state.statusDraft)}</textarea>
+              ${state.statusPhoto ? `<div class="status-photo-preview"><img src="data:${escapeHtml(state.statusPhoto.type)};base64,${state.statusPhoto.data}" alt="Selected status photo" /><span>${escapeHtml(state.statusPhoto.name)}</span><button class="text-button" type="button" data-action="remove-status-photo">Remove photo</button></div>` : ""}
+              <div class="status-compose-actions">
+                <label class="status-photo-button">＋ Add photo<input id="statusPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                <button class="primary-button" type="submit">Share status</button>
+              </div>
+            </form>
+            <section class="status-section" aria-labelledby="myStatusesTitle">
+              <h2 id="myStatusesTitle">My status</h2>
+              ${state.statusesError ? `<div class="empty-note">${escapeHtml(state.statusesError)}<br /><button class="text-button" type="button" data-action="reload-statuses">Try again</button></div>`
+                : !state.statusesLoaded ? `<div class="empty-note">Loading statuses…</div>`
+                : mine.length ? mine.map(statusCard).join("")
+                  : `<div class="empty-note">You haven't shared a status yet. Add a message or photo above.</div>`}
+            </section>
+            <section class="status-section" aria-labelledby="contactsStatusesTitle">
+              <h2 id="contactsStatusesTitle">Recent updates</h2>
+              ${state.statusesError ? `<div class="empty-note">Could not load your contacts' statuses.</div>`
+                : !state.statusesLoaded ? `<div class="empty-note">Loading your contacts' statuses…</div>`
+                : contactsById.size ? [...contactsById.values()].map((statuses) => statuses.map(statusCard).join("")).join("")
+                  : `<div class="empty-note">No recent statuses from your Chatter contacts yet. Their new updates will appear here.</div>`}
+            </section>`;
+        }
+
+        function renderStatusViewer() {
+          const status = state.statuses[state.statusIndex];
+          if (!status) {
+            $("#statusViewer").hidden = true;
+            state.statusIndex = -1;
+            return;
+          }
+          const photo = status.photoUrl ? `<img src="${escapeHtml(status.photoUrl)}" alt="Photo shared in ${escapeHtml(status.name)}'s status" />` : "";
+          const text = status.text ? `<p class="status-viewer-text">${escapeHtml(status.text)}</p>` : "";
+          const owned = status.userId === state.user.id;
+          $("#statusViewer").innerHTML = `
+            <header class="status-viewer-top">
+              <div class="status-viewer-heading">${avatar({ name: status.name, initials: initials(status.name), avatarUrl: status.avatarUrl }, true)}<span><strong>${escapeHtml(status.name)}</strong><br /><small>${escapeHtml(statusAge(status.createdAt))} · disappears after 24 hours</small></span></div>
+              <button class="status-viewer-close" type="button" data-action="close-status-viewer" aria-label="Close status">×</button>
+            </header>
+            <div class="status-viewer-content">${photo}${text}</div>
+            <footer class="status-viewer-controls">
+              <button type="button" data-action="previous-status" ${state.statusIndex >= state.statuses.length - 1 ? "disabled" : ""} aria-label="Older status">‹</button>
+              ${owned ? `<button type="button" class="status-viewer-delete" data-action="delete-status" data-status-id="${escapeHtml(status.id)}">Delete my status</button>` : ""}
+              <button type="button" data-action="next-status" ${state.statusIndex <= 0 ? "disabled" : ""} aria-label="Newer status">›</button>
+            </footer>`;
+          $("#statusViewer").hidden = false;
+        }
+
+        function loadStatusViewer(statusId) {
+          state.statusIndex = state.statuses.findIndex((status) => status.id === statusId);
+          renderStatusViewer();
+        }
+
+        function renderDirectory() {
+          const panel = $("#panelContent");
+          const query = state.directorySearch.toLowerCase();
+          const contactsById = new Map(state.contacts.map((contact) => [contact.id, { ...contact }]));
+          for (const chat of state.chats) {
+            if (!chat.contactId) continue;
+            const existing = contactsById.get(chat.contactId);
+            contactsById.set(chat.contactId, {
+              ...(existing || {}),
+              id: chat.contactId,
+              name: existing?.name || chat.name,
+              phone: existing?.phone || chat.phone || "",
+              avatarUrl: chat.avatarUrl || "",
+              initials: chat.initials || initials(chat.name),
+              chatId: chat.id
+            });
+          }
+          for (const contact of state.phoneContacts) {
+            const existing = [...contactsById.values()].find((item) =>
+              item.phone && item.phone.replace(/\D/g, "") === contact.phone.replace(/\D/g, "")
+            );
+            if (!existing) contactsById.set(contact.id, contact);
+          }
+          const contacts = [...contactsById.values()]
+            .filter((contact) => `${contact.name} ${contact.phone || ""}`.toLowerCase().includes(query))
+            .sort((left, right) => left.name.localeCompare(right.name));
+          const grouped = contacts.reduce((groups, contact) => {
+            const letter = initials(contact.name)[0] || "#";
+            (groups[letter] ||= []).push(contact);
+            return groups;
+          }, {});
+          panel.className = "content-page";
+          panel.innerHTML = `
+            <div class="page-toolbar">
+              <button class="icon-button" type="button" data-action="back-to-chats" aria-label="Back to chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" /></svg></button>
+              <label class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+                <input id="directorySearch" type="search" value="${escapeHtml(state.directorySearch)}" placeholder="Search contacts" autocomplete="off" />
+              </label>
+            </div>
+            <h1>New chat</h1>
+            <p class="page-description">Choose a Chatter contact to start a conversation.</p>
+            ${navigator.contacts?.select ? `<button class="text-button" type="button" data-action="import-phone-contacts">Import from phone contacts</button>` : ""}
+            <button class="settings-card directory-contact" type="button" data-action="add-contact">
+              <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg></span>
+              <span class="directory-copy"><strong>Add a Chatter contact</strong><span>Find someone by their Nigerian phone number</span></span>
+            </button>
+            <button class="settings-card directory-contact" type="button" data-action="open-create-group">
+              <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3.5 19c.4-3 2.4-4.5 5.5-4.5s5.1 1.5 5.5 4.5M15 14.8c2.8-.4 4.7 1.1 5.3 3.7" /></svg></span>
+              <span class="directory-copy"><strong>Create a group</strong><span>Start a conversation with several contacts</span></span>
+            </button>
+            ${!state.contactsLoaded ? `<div class="empty-note">Loading your contacts…</div>`
+              : state.contactsError ? `<div class="empty-note">${escapeHtml(state.contactsError)}<br /><button class="text-button" type="button" data-action="reload-contacts">Try again</button></div>`
+                : contacts.length ? Object.entries(grouped).map(([letter, items]) => `
+                  <h2 class="directory-label">${escapeHtml(letter)}</h2>
+                  ${items.map((contact) => `
+                    <button class="directory-contact" type="button" data-contact-id="${escapeHtml(contact.id)}">
+                      ${avatar(contact, true)}
+                      <span class="directory-copy"><strong>${escapeHtml(contact.name)}</strong><span>${escapeHtml(contact.phone || "Chatter contact")}</span></span>
+                    </button>`).join("")}`).join("")
+                  : `<div class="empty-note">${query ? "No contacts match your search." : "Your Chatter contacts will appear here."}</div>`}
+          `;
+        }
+
+        function renderNumberStore() {
+          const store = state.numberStore;
+          if (state.numberStoreError) {
+            return `<div class="empty-note">${escapeHtml(state.numberStoreError)}<br /><button class="text-button" type="button" data-action="reload-numbers">Try again</button></div>`;
+          }
+          if (!store) return `<div class="empty-note">Loading available numbers…</div>`;
+          const subscription = store.subscription;
+          const rejected = store.rejectedRequest;
+          const price = new Intl.NumberFormat("en-NG", {
+            style: "currency",
+            currency: store.currency || "NGN",
+            maximumFractionDigits: 0
+          }).format((store.price || 0) / 100);
+          let currentNumber = `<div class="number-status-card"><strong>No international number yet</strong><span>Choose an available number below to request it for your Chatter account. It is for Chatter messages only—not external calls or SMS.</span></div>`;
+          if (subscription) {
+            const pending = subscription.status === "pending_approval";
+            const date = subscription.nextPaymentAt ? new Date(subscription.nextPaymentAt).toLocaleDateString() : "being confirmed";
+            currentNumber = `<div class="number-status-card">
+              <strong>${escapeHtml(subscription.phone)} · ${escapeHtml(pending ? "Awaiting approval" : subscription.status === "active" ? "Active" : "Payment due")}</strong>
+              <span>${escapeHtml(subscription.country)} · ${escapeHtml(pending ? "Reserved for you while an administrator reviews your request." : subscription.status === "active" ? `Next renewal ${date}.` : "Payment needs attention.")}</span>
+              ${subscription.cancelAtPeriodEnd ? `<small>Renewal cancelled · held until ${escapeHtml(date)}</small>` : `<button class="inline-button" type="button" data-action="cancel-number">Cancel renewal</button>`}
+            </div>`;
+          } else if (rejected) {
+            currentNumber = `<div class="number-status-card"><strong>Previous request not approved</strong><span>${escapeHtml(rejected.phone)} · ${escapeHtml(rejected.country)}. The administrator marked the payment refund as issued.</span></div>`;
+          }
+          const numbers = store.numbers.length
+            ? store.numbers.map((number) => `<article class="number-option">
+                <span class="number-copy"><strong>${escapeHtml(number.phone)}</strong><span>${escapeHtml(number.country)}</span></span>
+                <span class="number-price">${escapeHtml(price)}<small>per month</small></span>
+                ${store.checkoutEnabled && !subscription ? `<button class="primary-button" type="button" data-buy-number="${escapeHtml(number.id)}">Request</button>` : ""}
+              </article>`).join("")
+            : `<div class="empty-note">No international numbers are available right now. Please check back later.</div>`;
+          return `${currentNumber}<h3 class="directory-label">AVAILABLE NUMBERS</h3>${numbers}
+            ${!store.checkoutEnabled && !subscription && store.numbers.length ? `<p class="form-error">Number checkout is temporarily unavailable. Please try again later.</p>` : ""}`;
+        }
+
+        function renderSettings() {
+          const panel = $("#panelContent");
+          const user = state.user;
+          panel.className = "content-page";
+          panel.innerHTML = `
+            <h1>Your space</h1>
+            <p class="page-description">Manage your profile, phone number, and Chatter account.</p>
+            <div class="settings-profile">
+              ${avatar({ ...user, initials: initials(user.name) })}
+              <span class="settings-profile-copy"><strong>${escapeHtml(user.name)}</strong><span>${escapeHtml(user.email || "")}</span></span>
+              <button class="text-button" type="button" data-action="change-photo">Change photo</button>
+            </div>
+            <form class="settings-form" id="profileForm">
+              <div class="field"><label for="profileName">Display name</label><input id="profileName" name="name" value="${escapeHtml(user.name || "")}" autocomplete="name" minlength="2" maxlength="40" required /></div>
+              <div class="field"><label for="profileEmail">Email address</label><input id="profileEmail" name="email" type="email" value="${escapeHtml(user.email || "")}" autocomplete="email" maxlength="254" required /></div>
+              <div class="field"><label for="profilePhone">Nigerian phone number</label><input id="profilePhone" name="phone" type="tel" value="${escapeHtml(user.phone || "")}" autocomplete="tel" maxlength="24" required /></div>
+              <p class="form-error" id="profileError" role="alert"></p>
+              <button class="primary-button" type="submit">Save details</button>
+            </form>
+            <form class="settings-form" id="profileVerificationForm" hidden>
+              <p class="page-description">Enter the code sent to <strong id="profileVerificationEmail"></strong> to confirm and save your changes.</p>
+              <div class="field"><label for="profileVerificationCode">Six-digit email code</label><input id="profileVerificationCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required /></div>
+              <p class="form-error" id="profileVerificationError" role="alert"></p>
+              <button class="primary-button" type="submit">Verify and save</button>
+              <button class="text-button" type="button" data-action="resend-profile-code">Send a new code</button>
+              <button class="text-button" type="button" data-action="edit-profile">Back to details</button>
+            </form>
+            <section class="settings-section">
+              <h2>Message notifications</h2>
+              <p>Get an alert on this phone when someone messages you, including when Chatter is in the background. You can turn notifications off here or in your phone settings.</p>
+              ${state.pushError ? `<p class="form-error" role="alert">${escapeHtml(state.pushError)}</p>` : ""}
+              ${!state.pushSupported ? `<p class="page-description">Background notifications are not supported in this browser. Install Chatter from your browser or home screen to enable them.</p>`
+                : state.pushConfig && !state.pushConfig.enabled ? `<p class="page-description">Phone notifications are not configured on the Chatter server yet.</p>`
+                  : `<button class="primary-button" type="button" data-action="${state.pushEnabled ? "disable-notifications" : "enable-notifications"}" ${!state.pushConfig ? "disabled" : ""}>${state.pushEnabled ? "Turn off message notifications" : "Turn on message notifications"}</button>`}
+            </section>
+            <section class="settings-section">
+              <h2>International Chatter number</h2>
+              <p>Request an available international number as your Chatter contact number. Payment reserves it for your account; it becomes active after admin approval. This number does not support external calls or SMS.</p>
+              ${renderNumberStore()}
+            </section>
+            <section class="settings-section">
+              <h2>Your account</h2>
+              <p>Your chats are securely connected to your account and available when you sign in.</p>
+              <button class="primary-button install-button" id="installAppButton" type="button" ${pendingInstallPrompt ? "" : "hidden"}>Install Chatter</button>
+              <button class="primary-button" type="button" data-action="logout">Sign out</button>
+            </section>`;
+        }
+
+        function keepMobileComposerOpen() {
+          const input = $("#messageInput");
+          return Boolean(window.matchMedia("(max-width: 700px)").matches && input && (document.activeElement === input || input.value.trim().length > 0));
+        }
+
+        function renderPage() {
+          const mobile = window.matchMedia("(max-width: 700px)").matches;
+          const composerDraft = mobile && $("#messageInput") && document.activeElement === $("#messageInput") ? $("#messageInput").value : "";
+          renderList();
+          document.querySelectorAll(".mobile-nav [data-page]").forEach((button) => {
+            const selected = button.dataset.page === state.page || (state.page === "new-chat" && button.dataset.page === "chats");
+            button.classList.toggle("active", selected);
+            if (selected) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+          });
+          document.querySelectorAll(".sidebar-navigation [data-page]").forEach((button) => {
+            button.classList.toggle("active", button.dataset.page === state.page);
+          });
+          const panel = $("#panelContent");
+          if (state.page === "chats") {
+            const shouldRestoreComposer = mobile && $("#messageInput") && document.activeElement === $("#messageInput");
+            if (shouldRestoreComposer) {
+              renderConversation(activeChat());
+              requestAnimationFrame(() => {
+                const input = $("#messageInput");
+                if (!input) return;
+                input.value = composerDraft;
+                input.focus();
+                const end = input.value.length;
+                input.setSelectionRange(end, end);
+              });
+            } else {
+              renderConversation(activeChat());
+            }
+          } else if (state.page === "new-chat") {
+            renderDirectory();
+          } else if (state.page === "communities") {
+            panel.className = "empty-state";
+            panel.innerHTML = `<span class="empty-art" aria-hidden="true">✿</span><h2>Find your people.</h2><p>Your group conversations are gathered in the list. Tap any group to open it and join the conversation.</p>`;
+          } else if (state.page === "calls") {
+            const calls = callRows();
+            panel.className = "content-page";
+            panel.innerHTML = `<h1>Calls</h1><p class="page-description">Your recent voice and video conversations.</p>${calls.length ? calls.map(({ chat, message }) => `<button class="call-card" type="button" data-chat-id="${escapeHtml(chat.id)}">
+              ${avatar(chat, true)}<span class="call-copy"><strong>${escapeHtml(chat.name)}</strong><span>${message.call.type === "audio" ? "Voice" : "Video"} · ${escapeHtml(message.call.status || "Call")} · ${escapeHtml(message.time || "")}</span></span>
+              <span class="call-direction" aria-hidden="true">${message.from === "you" ? "↗" : "↙"}</span></button>`).join("") : `<div class="empty-note">When you have calls, your recent history will appear here.</div>`}`;
+          } else if (state.page === "statuses") {
+            renderStatusPage();
+          } else {
+            renderSettings();
+          }
+          $("#workspace").classList.toggle("mobile-chat-open", mobile && ((state.page !== "chats" || Boolean(activeChat())) || keepMobileComposerOpen()));
+          $("#mainPanel").hidden = false;
+          $("#mobileNav").hidden = !window.matchMedia("(max-width: 1024px)").matches;
+        }
+
+        function openWorkspace(result) {
+          state.user = result.user;
+          state.chats = Array.isArray(result.chats) ? result.chats : [];
+          state.statuses = [];
+          state.statusesLoaded = false;
+          state.statusesError = "";
+          state.statusPhoto = null;
+          state.statusDraft = "";
+          state.activeId = state.chats[0]?.id || null;
+          state.page = "chats";
+          $("#authScreen").hidden = true;
+          $("#workspace").hidden = false;
+          $("#mobileNav").hidden = false;
+          finishBoot();
+          personPill();
+          renderPage();
+          subscribeToEvents();
+          verifyNumberReturn();
+        }
+
+        function urlBase64ToUint8Array(value) {
+          const padding = "=".repeat((4 - value.length % 4) % 4);
+          const raw = atob((value + padding).replace(/-/g, "+").replace(/_/g, "/"));
+          return Uint8Array.from(raw, (character) => character.charCodeAt(0));
+        }
+
+        async function loadPushSettings() {
+          state.pushError = "";
+          state.pushSupported = Boolean(
+            "Notification" in window &&
+            "serviceWorker" in navigator &&
+            "PushManager" in window
+          );
+          state.pushEnabled = false;
+          if (!state.pushSupported) {
+            if (state.page === "settings") renderSettings();
+            return;
+          }
+          try {
+            state.pushConfig = await api("/api/push/config");
+            const registration = await navigator.serviceWorker.ready;
+            const subscription = await registration.pushManager.getSubscription();
+            state.pushEnabled = Boolean(subscription);
+            if (subscription && state.pushConfig.enabled) {
+              await api("/api/push/subscriptions", {
+                method: "POST",
+                body: JSON.stringify(subscription.toJSON())
+              });
+            }
+          } catch (error) {
+            state.pushError = error.message;
+          }
+          if (state.page === "settings") renderSettings();
+        }
+
+        async function disablePushNotifications() {
+          const registration = await navigator.serviceWorker.ready;
+          const subscription = await registration.pushManager.getSubscription();
+          if (!subscription) {
+            state.pushEnabled = false;
+            return;
+          }
+          await api("/api/push/subscriptions", {
+            method: "DELETE",
+            body: JSON.stringify({ endpoint: subscription.endpoint })
+          });
+          await subscription.unsubscribe();
+          state.pushEnabled = false;
+        }
+
+        async function loadStatuses() {
+          state.statusesLoaded = false;
+          state.statusesError = "";
+          if (state.page === "statuses") renderStatusPage();
+          try {
+            const result = await api("/api/statuses");
+            state.statuses = Array.isArray(result.statuses) ? result.statuses : [];
+            state.statusesLoaded = true;
+            if (state.page === "statuses") renderStatusPage();
+            if (!$("#statusViewer").hidden) renderStatusViewer();
+          } catch (error) {
+            state.statusesError = error.message;
+            state.statusesLoaded = true;
+            if (state.page === "statuses") renderStatusPage();
+            toast(`Could not load statuses: ${error.message}`);
+          }
+        }
+
+        async function loadContacts() {
+          state.contactsLoaded = false;
+          state.contactsError = "";
+          renderPage();
+          try {
+            const result = await api("/api/contacts");
+            state.contacts = result.contacts || [];
+            state.contactsLoaded = true;
+          } catch (error) {
+            state.contactsError = error.message;
+            state.contactsLoaded = true;
+          }
+          if (state.page === "new-chat") renderPage();
+        }
+
+        async function loadNumberStore() {
+          state.numberStore = null;
+          state.numberStoreError = "";
+          renderPage();
+          try {
+            state.numberStore = await api("/api/numbers");
+          } catch (error) {
+            state.numberStoreError = error.message;
+          }
+          if (state.page === "settings") renderPage();
+        }
+
+        async function verifyNumberReturn() {
+          const currentUrl = new URL(window.location.href);
+          if (currentUrl.searchParams.get("payment") !== "number-subscription") return;
+          const reference = currentUrl.searchParams.get("reference") || "";
+          currentUrl.searchParams.delete("payment");
+          currentUrl.searchParams.delete("reference");
+          window.history.replaceState({}, "", currentUrl);
+          try {
+            const result = await api("/api/numbers/verify", {
+              method: "POST",
+              body: JSON.stringify({ reference })
+            });
+            if (result.verified) {
+              toast(result.approved
+                ? "Payment verified. Your Chatter number is active."
+                : "Payment received. Your number is reserved while it awaits admin approval.");
+              state.page = "settings";
+              await loadNumberStore();
+            }
+          } catch (error) {
+            toast(`Number payment was not verified: ${error.message}`);
+          }
+        }
+
+        function subscribeToEvents() {
+          events?.close();
+          events = new EventSource("/api/events");
+          events.addEventListener("message", (event) => {
+            try {
+              const update = JSON.parse(event.data);
+              if (update.type === "call") {
+                handleCallEvent(update).catch((error) => {
+                  console.error("Could not handle a call update:", error);
+                  toast(`Call update failed: ${error.message}`);
+                });
+                return;
+              }
+              if (update.type === "statuses") {
+                if (state.page === "statuses") loadStatuses();
+                return;
+              }
+              if (update.type !== "chats" || !Array.isArray(update.chats)) return;
+              state.chats = update.chats;
+              if (!state.chats.some((chat) => chat.id === state.activeId)) state.activeId = state.chats[0]?.id || null;
+              renderPage();
+            } catch (error) {
+              console.error("Could not read the live chat update.", error);
+            }
+          });
+          events.onerror = () => {
+            if (events?.readyState === EventSource.CLOSED) toast("Live updates disconnected. Refresh to reconnect.");
+          };
+        }
+
+        function showAuth(errorMessage) {
+          events?.close();
+          finishBoot();
+          $("#welcomeScreen").hidden = true;
+          $("#workspace").hidden = true;
+          $("#mobileNav").hidden = true;
+          $("#authScreen").hidden = false;
+          setAuthMode("login");
+          if (errorMessage) $("#loginError").textContent = errorMessage;
+        }
+
+        function showWelcome(session) {
+          state.welcomeSession = session.user ? session : null;
+          $("#authScreen").hidden = true;
+          $("#workspace").hidden = true;
+          $("#mobileNav").hidden = true;
+          $("#welcomeTitle").innerHTML = session.user
+            ? `Welcome back, <span>${escapeHtml(session.user.name || "friend")}.</span>`
+            : `Good times are better <span>together.</span>`;
+          const continueButton = document.querySelector('[data-welcome-action="continue"]');
+          continueButton.innerHTML = session.user
+            ? `Continue to Chatter <span aria-hidden="true">→</span>`
+            : `Create your account <span aria-hidden="true">→</span>`;
+          document.querySelector('[data-welcome-action="login"]').hidden = Boolean(session.user);
+          $("#welcomeScreen").hidden = false;
+          finishBoot();
+        }
+
+        function continueFromWelcome(mode) {
+          $("#welcomeScreen").hidden = true;
+          if (state.welcomeSession) {
+            const session = state.welcomeSession;
+            state.welcomeSession = null;
+            openWorkspace(session);
+            return;
+          }
+          $("#authScreen").hidden = false;
+          setAuthMode(mode);
+          if (mode === "register") $("#registerName").focus();
+          else $("#loginEmail").focus();
+        }
+
+        document.addEventListener("click", async (event) => {
+          const welcomeButton = event.target.closest("[data-welcome-action]");
+          if (welcomeButton) {
+            continueFromWelcome(welcomeButton.dataset.welcomeAction === "continue" ? "register" : "login");
+            return;
+          }
+
+          const authButton = event.target.closest("[data-auth-mode]");
+          if (authButton) return setAuthMode(authButton.dataset.authMode);
+
+          const pageButton = event.target.closest("[data-page]");
+          if (pageButton) {
+            state.page = pageButton.dataset.page;
+            $("#statusViewer").hidden = true;
+            if (state.page === "communities") state.filter = "groups";
+            else if (state.page === "chats" && state.filter === "groups") state.filter = "all";
+            renderPage();
+            if (state.page === "settings" && !state.numberStore && !state.numberStoreError) loadNumberStore();
+            if (state.page === "settings") loadPushSettings();
+            if (state.page === "statuses") loadStatuses();
+            return;
+          }
+
+          const filterButton = event.target.closest("[data-filter]");
+          if (filterButton) {
+            state.filter = filterButton.dataset.filter;
+            renderList();
+            return;
+          }
+
+          const chatButton = event.target.closest("[data-chat-id]");
+          if (chatButton) {
+            state.activeId = chatButton.dataset.chatId;
+            state.page = "chats";
+            renderPage();
+            return;
+          }
+
+          const statusButton = event.target.closest(".status-card[data-status-id]");
+          if (statusButton) {
+            loadStatusViewer(statusButton.dataset.statusId);
+            return;
+          }
+
+          const action = event.target.closest("[data-action]")?.dataset.action;
+          if (action === "enable-notifications") {
+            if (!state.pushConfig?.enabled) {
+              toast("Phone notifications are not configured on the Chatter server yet.");
+              return;
+            }
+            if (Notification.permission === "denied") {
+              toast("Notifications are blocked for Chatter. Allow them in your phone or browser settings.");
+              return;
+            }
+            try {
+              const permission = await Notification.requestPermission();
+              if (permission !== "granted") {
+                toast("Allow notifications in your phone or browser prompt to receive new-message alerts.");
+                return;
+              }
+              const registration = await navigator.serviceWorker.ready;
+              const existing = await registration.pushManager.getSubscription();
+              const subscription = existing || await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(state.pushConfig.publicKey)
+              });
+              await api("/api/push/subscriptions", {
+                method: "POST",
+                body: JSON.stringify(subscription.toJSON())
+              });
+              state.pushEnabled = true;
+              state.pushError = "";
+              renderSettings();
+              toast("Message notifications are on for this device.");
+            } catch (error) {
+              state.pushError = error.message;
+              renderSettings();
+              toast(`Could not enable notifications: ${error.message}`);
+            }
+            return;
+          }
+          if (action === "disable-notifications") {
+            try {
+              await disablePushNotifications();
+              renderSettings();
+              toast("Message notifications are off on this device.");
+            } catch (error) {
+              state.pushError = error.message;
+              renderSettings();
+              toast(`Could not turn off notifications: ${error.message}`);
+            }
+            return;
+          }
+          if (action === "close-status-viewer") {
+            $("#statusViewer").hidden = true;
+            state.statusIndex = -1;
+            return;
+          }
+          if (action === "previous-status" || action === "next-status") {
+            state.statusIndex += action === "previous-status" ? 1 : -1;
+            renderStatusViewer();
+            return;
+          }
+          if (action === "remove-status-photo") {
+            state.statusPhoto = null;
+            renderStatusPage();
+            return;
+          }
+          if (action === "reload-statuses") {
+            loadStatuses();
+            return;
+          }
+          if (action === "delete-status") {
+            const statusId = event.target.closest("[data-status-id]")?.dataset.statusId;
+            if (!statusId || !confirm("Delete this status update?")) return;
+            try {
+              await api(`/api/statuses/${encodeURIComponent(statusId)}`, { method: "DELETE" });
+              $("#statusViewer").hidden = true;
+              state.statusIndex = -1;
+              await loadStatuses();
+              toast("Status deleted.");
+            } catch (error) {
+              toast(`Could not delete the status: ${error.message}`);
+            }
+            return;
+          }
+          if (action === "call-options") {
+            const chat = activeChat();
+            if (!chat || chat.group || chat.self || !chat.contactId) {
+              toast("Calls are available only in a one-to-one conversation.");
+              return;
+            }
+            if (activeCall || incomingCall) {
+              toast("Finish your current call before starting another.");
+              return;
+            }
+            $("#callChoiceError").textContent = "";
+            $("#callChoiceDialog").hidden = false;
+            return;
+          }
+          if (action === "close-call-choice") {
+            $("#callChoiceDialog").hidden = true;
+            return;
+          }
+          if (event.target.closest("#installAppButton")) {
+            if (!pendingInstallPrompt) {
+              toast("Use your browser menu to install or add Chatter to your home screen.");
+              return;
+            }
+            const installPrompt = pendingInstallPrompt;
+            try {
+              await installPrompt.prompt();
+              await installPrompt.userChoice;
+              pendingInstallPrompt = null;
+              $("#installAppButton").hidden = true;
+            } catch (error) {
+              toast(`Could not open the install prompt: ${error.message}`);
+            }
+            return;
+          }
+          if (action === "back") {
+            state.activeId = null;
+            renderPage();
+          } else if (action === "edit-profile") {
+            $("#profileVerificationForm").hidden = true;
+            $("#profileForm").hidden = false;
+            $("#profileVerificationError").textContent = "";
+            $("#profileName").focus();
+          } else if (action === "resend-profile-code") {
+            const button = event.target.closest("button");
+            button.disabled = true;
+            $("#profileVerificationError").textContent = "";
+            try {
+              const result = await api("/api/profile/send-code", {
+                method: "POST",
+                body: JSON.stringify({
+                  name: $("#profileName").value.trim(),
+                  email: $("#profileEmail").value.trim(),
+                  phone: $("#profilePhone").value.trim()
+                })
+              });
+              $("#profileVerificationEmail").textContent = result.email || $("#profileEmail").value.trim();
+              $("#profileVerificationCode").value = "";
+              toast("A new verification code was sent.");
+            } catch (error) {
+              $("#profileVerificationError").textContent = error.message;
+            } finally {
+              button.disabled = false;
+            }
+          } else if (action === "back-to-chats") {
+            state.page = "chats";
+            state.filter = "all";
+            renderPage();
+          } else if (action === "add-contact") {
+            $("#contactError").textContent = "";
+            $("#newChatModal").hidden = false;
+            $("#contactName").focus();
+          } else if (action === "open-create-group") {
+            $("#groupError").textContent = "";
+            $("#createGroupForm").reset();
+            $("#groupMemberList").innerHTML = state.contacts.length ? state.contacts
+              .slice()
+              .sort((left, right) => left.name.localeCompare(right.name))
+              .map((contact) => `
+                <label class="group-member-option">
+                  <input type="checkbox" name="memberIds" value="${escapeHtml(contact.id)}" />
+                  ${avatar({ ...contact, initials: initials(contact.name) }, true)}
+                  <span class="directory-copy"><strong>${escapeHtml(contact.name)}</strong><span>${escapeHtml(contact.phone || "Chatter contact")}</span></span>
+                </label>`).join("")
+              : `<div class="empty-note">${state.contactsLoaded ? "Add Chatter contacts before creating a group." : "Contacts are still loading. Please try again in a moment."}</div>`;
+            $("#createGroupSubmit").disabled = !state.contacts.length;
+            $("#createGroupModal").hidden = false;
+            $("#groupName").focus();
+          } else if (action === "close-create-group") {
+            $("#createGroupModal").hidden = true;
+          } else if (action === "import-phone-contacts") {
+            try {
+              const picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+              state.phoneContacts = picked.flatMap((item) => {
+                const name = Array.isArray(item.name) ? item.name[0] : "";
+                const phone = Array.isArray(item.tel) ? item.tel[0] : "";
+                if (!name || !phone) return [];
+                const digits = phone.replace(/\D/g, "");
+                if (!digits) return [];
+                return [{ id: `device-${digits}`, name, phone, initials: initials(name), avatarUrl: "" }];
+              });
+              renderPage();
+              if (!state.phoneContacts.length) toast("No contacts with phone numbers were selected.");
+            } catch (error) {
+              if (error.name !== "AbortError") toast(`Could not read phone contacts: ${error.message}`);
+            }
+          } else if (action === "change-photo") {
+            $("#profilePhotoInput").click();
+          } else if (action === "reload-contacts") {
+            loadContacts();
+          } else if (action === "reload-numbers") {
+            loadNumberStore();
+          } else if (action === "cancel-number") {
+            if (!confirm("Stop future monthly charges? Your number will remain held until the paid period ends.")) return;
+            const button = event.target.closest("button");
+            button.disabled = true;
+            button.textContent = "Cancelling…";
+            try {
+              await api("/api/numbers/cancel", { method: "POST" });
+              toast("Monthly renewal has been cancelled.");
+              await loadNumberStore();
+            } catch (error) {
+              toast(error.message);
+              button.disabled = false;
+              button.textContent = "Cancel renewal";
+            }
+          } else if (action === "logout") {
+            if (!confirm("Sign out of Chatter on this device?")) return;
+            try {
+              if (activeCall) await endCall();
+              else if (incomingCall) await declineIncomingCall();
+              if (state.pushSupported) await disablePushNotifications();
+              await api("/api/logout", { method: "POST" });
+              showAuth();
+              toast("You are signed out.");
+            } catch (error) {
+              toast(error.message);
+            }
+          } else if (action === "search-messages") {
+            const query = prompt("Search messages in this conversation:");
+            if (query === null || !query.trim()) return;
+            const chat = activeChat();
+            const match = chat?.messages.find((message) => (message.text || "").toLowerCase().includes(query.trim().toLowerCase()));
+            if (!match) toast("No matching messages in this conversation.");
+            else {
+              const scroll = $("#messageScroll");
+              const textNode = [...scroll.querySelectorAll(".message-text")].find((node) => node.textContent.toLowerCase().includes(query.trim().toLowerCase()));
+              textNode?.closest(".message").scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+
+          const contactButton = event.target.closest("[data-contact-id]");
+          if (contactButton) {
+            const contact = state.contacts.find((item) => item.id === contactButton.dataset.contactId) ||
+              state.phoneContacts.find((item) => item.id === contactButton.dataset.contactId);
+            const contactPhone = contact?.phone?.replace(/\D/g, "");
+            const chat = state.chats.find((item) => item.contactId === contactButton.dataset.contactId ||
+              (contactPhone && item.phone?.replace(/\D/g, "") === contactPhone));
+            if (chat) {
+              state.activeId = chat.id;
+              state.page = "chats";
+              renderPage();
+              return;
+            }
+            if (!contact?.phone) {
+              toast("This contact has no Chatter phone number saved.");
+              return;
+            }
+            contactButton.disabled = true;
+            try {
+              const result = await api("/api/contacts", {
+                method: "POST",
+                body: JSON.stringify({ name: contact.name, phone: contact.phone })
+              });
+              state.chats = [result.chat, ...state.chats.filter((item) => item.id !== result.chat.id)];
+              state.activeId = result.chat.id;
+              state.page = "chats";
+              renderPage();
+            } catch (error) {
+              toast(error.message);
+              contactButton.disabled = false;
+            }
+            return;
+          }
+
+          const buyButton = event.target.closest("[data-buy-number]");
+          if (buyButton) {
+            buyButton.disabled = true;
+            buyButton.textContent = "Opening checkout…";
+            try {
+              const result = await api("/api/numbers/subscribe", {
+                method: "POST",
+                body: JSON.stringify({ numberId: buyButton.dataset.buyNumber, returnToApp: true })
+              });
+              window.location.assign(result.authorizationUrl);
+            } catch (error) {
+              toast(error.message);
+              await loadNumberStore();
+            }
+          }
+        });
+
+        $("#startAudioCallButton").addEventListener("click", () => startCall("audio"));
+        $("#startVideoCallButton").addEventListener("click", () => startCall("video"));
+        $("#acceptCallButton").addEventListener("click", acceptIncomingCall);
+        $("#declineCallButton").addEventListener("click", declineIncomingCall);
+        $("#endCallButton").addEventListener("click", endCall);
+        $("#toggleMicrophoneButton").addEventListener("click", () => {
+          microphoneEnabled = !microphoneEnabled;
+          callMediaStream?.getAudioTracks().forEach((track) => { track.enabled = microphoneEnabled; });
+          $("#toggleMicrophoneButton").textContent = microphoneEnabled ? "Mute mic" : "Unmute mic";
+        });
+        $("#toggleCameraButton").addEventListener("click", () => {
+          cameraEnabled = !cameraEnabled;
+          callMediaStream?.getVideoTracks().forEach((track) => { track.enabled = cameraEnabled; });
+          $("#toggleCameraButton").textContent = cameraEnabled ? "Turn camera off" : "Turn camera on";
+        });
+        $("#shareScreenButton").addEventListener("click", toggleScreenShare);
+        $("#callChoiceDialog").addEventListener("click", (event) => {
+          if (event.target === event.currentTarget) event.currentTarget.hidden = true;
+        });
+
+        $("#chatSearch").addEventListener("input", (event) => {
+          state.search = event.target.value.trim();
+          renderList();
+        });
+        $("#newChatButton").addEventListener("click", () => {
+          state.page = "new-chat";
+          state.filter = "all";
+          state.directorySearch = "";
+          renderPage();
+          loadContacts();
+        });
+        document.addEventListener("input", (event) => {
+          if (event.target.id === "statusText") {
+            state.statusDraft = event.target.value;
+            return;
+          }
+          if (event.target.id !== "directorySearch") return;
+          state.directorySearch = event.target.value.trim();
+          const position = event.target.selectionStart;
+          renderDirectory();
+          const input = $("#directorySearch");
+          input.focus();
+          input.setSelectionRange(position, position);
+        });
+
+        document.addEventListener("change", async (event) => {
+          if (event.target.id !== "statusPhotoInput") return;
+          const file = event.target.files[0];
+          if (!file) return;
+          if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            toast("Choose a JPEG, PNG, or WebP photo.");
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            toast("Status photos must be 5 MB or smaller.");
+            return;
+          }
+          try {
+            const reader = new FileReader();
+            state.statusPhoto = await new Promise((resolve, reject) => {
+              reader.addEventListener("load", () => {
+                const value = typeof reader.result === "string" ? reader.result : "";
+                const data = value.slice(value.indexOf(",") + 1);
+                if (!data) reject(new Error("Could not read the selected photo."));
+                else resolve({ name: file.name, type: file.type, data });
+              });
+              reader.addEventListener("error", () => reject(new Error("Could not read the selected photo.")));
+              reader.readAsDataURL(file);
+            });
+            renderStatusPage();
+          } catch (error) {
+            toast(error.message);
+          }
+        });
+
+        $("#loginForm").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const button = event.currentTarget.querySelector('button[type="submit"]');
+          button.disabled = true;
+          $("#loginError").textContent = "";
+          try {
+            const result = await api("/api/login", {
+              method: "POST",
+              body: JSON.stringify({ email: $("#loginEmail").value.trim(), password: $("#loginPassword").value })
+            });
+            openWorkspace(result);
+          } catch (error) {
+            $("#loginError").textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        $("#registerForm").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const button = event.currentTarget.querySelector('button[type="submit"]');
+          button.disabled = true;
+          $("#registerError").textContent = "";
+          try {
+            const email = $("#registerEmail").value.trim();
+            await api("/api/register/send-code", {
+              method: "POST",
+              body: JSON.stringify({
+                name: $("#registerName").value.trim(),
+                phone: $("#registerPhone").value.trim(),
+                email,
+                password: $("#registerPassword").value
+              })
+            });
+            state.pendingEmail = email;
+            setAuthMode("verify");
+          } catch (error) {
+            $("#registerError").textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        $("#verifyForm").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const button = event.currentTarget.querySelector('button[type="submit"]');
+          button.disabled = true;
+          $("#verifyError").textContent = "";
+          try {
+            const result = await api("/api/register/verify-code", {
+              method: "POST",
+              body: JSON.stringify({ email: state.pendingEmail, code: $("#verifyCode").value.trim() })
+            });
+            openWorkspace(result);
+          } catch (error) {
+            $("#verifyError").textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        document.addEventListener("submit", async (event) => {
+          if (event.target.id === "statusForm") {
+            event.preventDefault();
+            const text = $("#statusText").value.trim();
+            if (!text && !state.statusPhoto) {
+              toast("Write a status or add a photo.");
+              return;
+            }
+            const button = event.target.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+              await api("/api/statuses", {
+                method: "POST",
+                body: JSON.stringify({ text, photo: state.statusPhoto  })              });
+              state.statusDraft = "";
+              state.statusPhoto = null;
+              await loadStatuses();
+              toast("Your status was shared with your Chatter contacts.");
+            } catch (error) {
+              toast(`Could not share the status: ${error.message}`);
+            } finally {
+              button.disabled = false;
+            }
+            return;
+          }
+          if (event.target.id !== "messageForm") return;
+          event.preventDefault();
+          const input = $("#messageInput");
+          const text = input.value.trim();
+          const chat = activeChat();
+          if (!text || !chat) return;
+          const button = event.target.querySelector('button[type="submit"]');
+          button.disabled = true;
+          try {
+            await api(`/api/chats/${encodeURIComponent(chat.id)}/messages`, {
+              method: "POST",
+              body: JSON.stringify({ text })
+            });
+            input.value = "";
+            const result = await api("/api/chats");
+            state.chats = result.chats;
+            renderPage();
+          } catch (error) {
+            toast(error.message);
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        $("#closeNewChat").addEventListener("click", () => { $("#newChatModal").hidden = true; });
+        $("#newChatModal").addEventListener("click", (event) => {
+          if (event.target.id === "newChatModal") event.currentTarget.hidden = true;
+        });
+        $("#closeCreateGroup").addEventListener("click", () => { $("#createGroupModal").hidden = true; });
+        $("#createGroupModal").addEventListener("click", (event) => {
+          if (event.target.id === "createGroupModal") event.currentTarget.hidden = true;
+        });
+        $("#createGroupForm").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const memberIds = [...event.currentTarget.querySelectorAll('input[name="memberIds"]:checked')].map((input) => input.value);
+          if (!memberIds.length) {
+            $("#groupError").textContent = "Choose at least one contact for your group.";
+            return;
+          }
+          const button = $("#createGroupSubmit");
+          button.disabled = true;
+          $("#groupError").textContent = "";
+          try {
+            const result = await api("/api/groups", {
+              method: "POST",
+              body: JSON.stringify({
+                name: $("#groupName").value.trim(),
+                description: $("#groupDescription").value.trim(),
+                type: "group",
+                memberIds
+              })
+            });
+            state.chats = [result.chat, ...state.chats.filter((chat) => chat.id !== result.chat.id)];
+            state.activeId = result.chat.id;
+            state.page = "chats";
+            state.filter = "all";
+            $("#createGroupModal").hidden = true;
+            renderPage();
+            toast("Your group has been created.");
+          } catch (error) {
+            $("#groupError").textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+        $("#newChatForm").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const button = event.currentTarget.querySelector('button[type="submit"]');
+          button.disabled = true;
+          $("#contactError").textContent = "";
+          try {
+            const result = await api("/api/contacts", {
+              method: "POST",
+              body: JSON.stringify({ name: $("#contactName").value.trim(), phone: $("#contactPhone").value.trim() })
+            });
+            state.chats = [result.chat, ...state.chats.filter((chat) => chat.id !== result.chat.id)];
+            if (result.chat.contactId) {
+              state.contacts = [
+                { id: result.chat.contactId, name: result.chat.name, phone: result.chat.phone || "", avatarUrl: result.chat.avatarUrl || "" },
+                ...state.contacts.filter((contact) => contact.id !== result.chat.contactId)
+              ];
+            }
+            state.contactsLoaded = false;
+            state.activeId = result.chat.id;
+            state.page = "chats";
+            $("#newChatModal").hidden = true;
+            event.currentTarget.reset();
+            renderPage();
+          } catch (error) {
+            $("#contactError").textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        document.addEventListener("submit", async (event) => {
+          if (event.target.id === "profileVerificationForm") {
+            event.preventDefault();
+            const button = event.target.querySelector('button[type="submit"]');
+            button.disabled = true;
+            $("#profileVerificationError").textContent = "";
+            try {
+              const result = await api("/api/profile/verify-code", {
+                method: "POST",
+                body: JSON.stringify({ code: $("#profileVerificationCode").value.trim() })
+              });
+              state.user = result.user;
+              personPill();
+              toast("Your account details have been verified and saved.");
+              renderPage();
+            } catch (error) {
+              $("#profileVerificationError").textContent = error.message;
+            } finally {
+              button.disabled = false;
+            }
+            return;
+          }
+          if (event.target.id !== "profileForm") return;
+          event.preventDefault();
+          const button = event.target.querySelector('button[type="submit"]');
+          button.disabled = true;
+          $("#profileError").textContent = "";
+          try {
+            const result = await api("/api/profile/send-code", {
+              method: "POST",
+              body: JSON.stringify({
+                name: $("#profileName").value.trim(),
+                email: $("#profileEmail").value.trim(),
+                phone: $("#profilePhone").value.trim()
+              })
+            });
+            if (result.unchanged) {
+              toast("Your account details are already up to date.");
+              return;
+            }
+            $("#profileVerificationEmail").textContent = result.email;
+            $("#profileVerificationCode").value = "";
+            $("#profileVerificationError").textContent = "";
+            $("#profileForm").hidden = true;
+            $("#profileVerificationForm").hidden = false;
+            $("#profileVerificationCode").focus();
+          } catch (error) {
+            $("#profileError").textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        document.addEventListener("input", (event) => {
+          if (event.target.id !== "profileVerificationCode") return;
+          event.target.value = event.target.value.replace(/\D/g, "").slice(0, 6);
+        });
+
+        $("#profilePhotoInput").addEventListener("change", async (event) => {
+          const file = event.target.files[0];
+          event.target.value = "";
+          if (!file) return;
+          if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            toast("Choose a JPEG, PNG, or WebP photo.");
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            toast("Photos must be 5 MB or smaller.");
+            return;
+          }
+          try {
+            const reader = new FileReader();
+            const imageData = await new Promise((resolve, reject) => {
+              reader.addEventListener("load", () => {
+                const value = typeof reader.result === "string" ? reader.result : "";
+                const data = value.slice(value.indexOf(",") + 1);
+                if (!data) reject(new Error("Could not read the selected photo."));
+                else resolve({ name: file.name, type: file.type, data });
+              });
+              reader.addEventListener("error", () => reject(new Error("Could not read the selected photo.")));
+              reader.readAsDataURL(file);
+            });
+            const result = await api("/api/profile/avatar", {
+              method: "PATCH",
+              body: JSON.stringify(imageData)
+            });
+            state.user = result.user;
+            personPill();
+            renderPage();
+            toast("Your profile photo has been updated.");
+          } catch (error) {
+            toast(error.message);
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (!$("#workspace").hidden) renderPage();
+        });
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          pendingInstallPrompt = event;
+          const button = $("#installAppButton");
+          if (button) button.hidden = false;
+        });
+        window.addEventListener("appinstalled", () => {
+          pendingInstallPrompt = null;
+          const button = $("#installAppButton");
+          if (button) button.hidden = true;
+          toast("Chatter has been installed.");
+        });
+
+        if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+          navigator.serviceWorker.register("/sw.js").catch((error) => {
+            console.error("Could not register the Chatter offline app shell.", error);
+          });
+        }
+
+        api("/api/session").then((result) => {
+          showWelcome(result);
+        }).catch((error) => {
+          console.error("Could not restore the Chatter session.", error);
+          showAuth(`Could not connect to Chatter: ${error.message}`);
+        });
+      })();
+    </script>
+  </body>
+</html>
