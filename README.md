@@ -128,3 +128,7 @@ The Blueprint sets `HOST=0.0.0.0`, `NODE_ENV=production`, and Node.js 22.13.0. A
 Chatter stores application data in Supabase PostgreSQL; existing SQLite data is not automatically imported. Never add production secrets to GitHub or browser code.
 
 The Supabase schema enables row-level security and defines no public table access policies. Configure database backups and rate limiting, and test registration, login, calls, and moderation on the deployed HTTPS URL. HTTPS is required for browser camera and microphone access. Upgrade the Render service to a paid plan if you need it to remain continuously available.
+
+## Google Search indexing
+
+The public landing page at `https://chatterap.netlify.app/` is listed in `sitemap.xml`. The app and moderation pages are marked `noindex`, and `robots.txt` excludes API routes. To request indexing, verify the site in [Google Search Console](https://search.google.com/search-console), submit `https://chatterap.netlify.app/sitemap.xml`, and use URL Inspection to request indexing for the homepage. Google decides whether and when to index a site; submission does not guarantee inclusion.
